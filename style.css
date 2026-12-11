@@ -131,14 +131,14 @@ body {
     margin-top: 4px;
 }
 
-/* --- Инфо-панель и Лента --- */
+/* --- Инфо-панель и Лента (ИСПРАВЛЕНО) --- */
 .info-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0 5px;
     flex-shrink: 0;
-    gap: 10px; /* Отступ между иконкой и лентой */
+    gap: 8px; 
 }
 
 .info-icon {
@@ -149,30 +149,29 @@ body {
     flex-shrink: 0;
 }
 
-/* Контейнер для ленты со скрытым скроллом */
 .multiplier-track-wrapper {
     flex: 1;
     overflow: hidden;
     position: relative;
+    max-width: 250px; /* Ограничили ширину ленты, чтобы сетка не сжималась */
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 .multiplier-track {
     display: flex;
-    gap: 8px;
+    gap: 6px; /* Уменьшили отступ между карточками */
     overflow-x: auto;
     scroll-behavior: smooth;
     padding: 4px 10px;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE */
+    scrollbar-width: none; 
+    -ms-overflow-style: none; 
 }
 
 .multiplier-track::-webkit-scrollbar { 
-    display: none; /* Chrome, Safari */
+    display: none; 
 }
 
-/* Карточка множителя */
 .multiplier-card {
     display: flex;
     flex-direction: column;
@@ -181,13 +180,17 @@ body {
     background: var(--panel-gloss);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 2px 5px rgba(0,0,0,0.3);
-    padding: 4px 10px;
-    border-radius: 10px;
-    min-width: 60px;
+    padding: 4px 8px; /* Уменьшили паддинги */
+    border-radius: 8px; /* Чуть меньше скругление */
+    min-width: 52px; /* Сделали карточки уже */
     flex-shrink: 0;
     transition: 0.3s;
 }
 
+/* ОБВОДКА: активная и пройденные */
+.multiplier-card.passed {
+    border-color: rgba(0, 229, 255, 0.4); /* Слегка светится пройденная */
+}
 .multiplier-card.active {
     border-color: var(--neon-cyan);
     box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
@@ -197,25 +200,24 @@ body {
     display: flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-muted);
     font-weight: 700;
 }
 
 .multiplier-card .stars-count svg {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     fill: var(--gold);
 }
 
 .multiplier-card .mult-value {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
     color: var(--text-main);
 }
-.multiplier-card.active .mult-value {
-    color: var(--neon-cyan);
-}
+.multiplier-card.passed .mult-value { color: var(--text-main); }
+.multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
 /* --- Игровое поле --- */
 .grid {
@@ -226,7 +228,7 @@ body {
     flex: 1; 
     min-height: 0; 
     aspect-ratio: 1 / 1; 
-    max-height: 50vh; 
+    max-height: 52vh; 
     margin: 0 auto;
     width: 100%;
     max-width: 400px;
@@ -362,13 +364,14 @@ body {
     align-items: center;
 }
 
+/* УВЕЛИЧЕННЫЙ БЛОК МИН */
 .mines-control {
     display: flex;
     align-items: center;
     background: rgba(0,0,0,0.2);
-    border-radius: 10px;
-    padding: 3px;
-    gap: 6px;
+    border-radius: 12px;
+    padding: 4px 6px; /* Чуть больше отступ внутри */
+    gap: 10px; /* Больше расстояние между элементами */
     border: 1px solid rgba(255,255,255,0.03);
 }
 
@@ -376,18 +379,18 @@ body {
     background: var(--cell-bg);
     border: none;
     color: var(--text-main);
-    width: 30px;
-    height: 30px;
+    width: 34px; /* Было 30px */
+    height: 34px; /* Было 30px */
     border-radius: 8px;
-    font-size: 16px;
+    font-size: 18px; /* Было 16px */
     cursor: pointer;
     font-weight: bold;
 }
 
 .mines-count {
     font-weight: 700;
-    font-size: 14px;
-    min-width: 16px;
+    font-size: 16px; /* Было 14px */
+    min-width: 18px;
     text-align: center;
 }
 
