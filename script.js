@@ -127,11 +127,16 @@ function updateTrackHighlight() {
     scrollToActiveMultiplier();
 }
 
+// Обновление текста на кнопке
+function updateMainButtonText() {
+    const winAmount = currentBet * currentMultiplier;
+    mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
+}
+
 // НАЖАТИЕ НА ЕДИНСТВЕННУЮ КНОПКУ (Старт / Забрать)
 mainBtn.addEventListener('click', () => {
     // ЕСЛИ ИГРА НЕ АКТИВНА - ЗАПУСКАЕМ
     if (!isGameActive) {
-        // ... (код старта, который был в прошлой версии, он ниже)
         currentBet = parseFloat(betInput.value);
         
         if (isNaN(currentBet) || currentBet < 1) {
@@ -161,10 +166,10 @@ mainBtn.addEventListener('click', () => {
             }
         }
 
-        // Меняем кнопку на СЕРУЮ с текстом "Забрать [ставка]"
-        mainBtn.textContent = `Забрать ${currentBet.toFixed(2)}`;
-        mainBtn.classList.remove('btn-main');
-        mainBtn.classList.add('btn-main', 'cashout-disabled');
+        // Меняем кнопку на СЕРУЮ с актуальной суммой (ставка * 1.00)
+        mainBtn.classList.remove('cashout-active');
+        mainBtn.classList.add('cashout-disabled');
+        updateMainButtonText(); // Покажет "Забрать 10.00" (если ставка 10)
         
         multiplierTrack.scrollLeft = 0;
     } 
@@ -229,12 +234,12 @@ function handleCellClick(cell, index) {
             
             updateTrackHighlight();
             
-            // АКТИВИРУЕМ КНОПКУ (делаем золотой)
+            // АКТИВИРУЕМ КНОПКУ (делаем золотой) И ОБНОВЛЯЕМ СУММУ НА НЕЙ
             if (mainBtn.classList.contains('cashout-disabled')) {
                 mainBtn.classList.remove('cashout-disabled');
                 mainBtn.classList.add('cashout-active');
-                mainBtn.textContent = `Забрать ${(currentBet * currentMultiplier).toFixed(2)}`;
             }
+            updateMainButtonText(); // Покажет актуальную сумму с новым множителем
         }
 
         if (safeCellsRevealed === totalSafeCells) {
@@ -272,6 +277,9 @@ function gameOver(isWin) {
         updateBalance();
     }
     
+    // Обновляем текст на кнопке на время анимации (покажет финальную сумму или проигрыш)
+    updateMainButtonText();
+
     setTimeout(() => {
         mainBtn.textContent = `Начать игру`;
         mainBtn.classList.remove('cashout-active', 'cashout-disabled');
