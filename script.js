@@ -161,7 +161,12 @@ mainBtn.addEventListener('click', () => {
     }
 
     mainBtn.style.display = 'none';
-    cashoutBtn.style.display = 'none'; // СКРЫВАЕМ КНОПКУ "ЗАБРАТЬ" ДО ПЕРВОГО КЛИКА
+    
+    // Показываем кнопку "Забрать", но делаем её НЕАКТИВНОЙ
+    cashoutBtn.style.display = 'block';
+    cashoutBtn.classList.add('disabled');
+    cashoutAmountEl.textContent = currentBet.toFixed(2); // Показываем ставку, а не выигрыш
+    
     multiplierTrack.scrollLeft = 0;
 });
 
@@ -180,7 +185,7 @@ function handleCellClick(cell, index) {
     if (minesLocations.includes(index)) {
         cell.classList.add('mine');
         cell.innerHTML = MINE_SVG;
-        gameOver(false);
+        gameOver(false); // Проигрыш
     } else {
         cell.innerHTML = GEM_SVG;
         safeCellsRevealed++;
@@ -193,80 +198,90 @@ function handleCellClick(cell, index) {
             
             updateTrackHighlight();
             
-            // ПОКАЗЫВАЕМ КНОПКУ "ЗАБРАТЬ" ТОЛЬКО ПОСЛЕ ПЕРВОГО ОТКРЫТИЯ
-            cashoutBtn.style.display = 'block';
+            // АКТИВИРУЕМ КНОПКУ "ЗАБРАТЬ" ПОСЛЕ ПЕРВОГО БЕЗОПАСНОГО КЛИКА
+            cashoutBtn.classList.remove('disabled');
             updateCashoutBtn();
         }
 
         if (safeCellsRevealed === totalSafeCells) {
-            gameOver(true);
+            gameOver(true); // Победа
         }
     }
 }
 
-// Завершение игры (Показываем все мины и звезды)
+// Завершение игры (Анимация раскрытия)
 function gameOver(isWin) {
     isGameActive = false;
     
-    // Раскрываем ВСЕ ячейки
+    // Кнопка "Забрать" становится серой и неактивной, так как игра окончена
+    cashoutBtn.classList.add('disabled');
+
+    // Анимация раскрытия поля с задержкой
+    let delay = 0;
     document.querySelectorAll('.cell').forEach((cell, index) => {
         if (!cell.classList.contains('revealed')) {
-            if (minesLocations.includes(index)) {
-                cell.classList.add('revealed', 'mine');
-                cell.innerHTML = MINE_SVG;
-            } else {
-                cell.classList.add('revealed');
-                cell.innerHTML = GEM_SVG;
-            }
-        } else if (minesLocations.includes(index) && !cell.classList.contains('mine')) {
-            // Если каким-то образом мина была открыта (не должно быть), перекрашиваем
-            cell.classList.add('mine');
-            cell.innerHTML = MINE_SVG;
+            setTimeout(() => {
+                if (minesLocations.includes(index)) {
+                    cell.classList.add('revealed', 'mine', 'reveal-anim');
+                    cell.innerHTML = MINE_SVG;
+                } else {
+                    cell.classList.add('revealed', 'reveal-anim');
+                    cell.innerHTML = GEM_SVG;
+                }
+                cell.classList.add('disabled');
+            }, delay);
+            delay += 30; // Задержка 30мс между каждой ячейкой
         }
-        cell.classList.add('disabled');
     });
 
-    // Начисляем выигрыш только если игрок сам нажал "Забрать" или открыл все поле
+    // Начисляем выигрыш только если игрок открыл все поле
     if (isWin) {
         const winAmount = currentBet * currentMultiplier;
         balance += winAmount;
         updateBalance();
     }
     
-    // Возвращаем кнопку "Начать игру", скрываем "Забрать"
-    mainBtn.style.display = 'block';
-    cashoutBtn.style.display = 'none';
-    
-    // Сброс ленты в начало
-    multiplierTrack.scrollLeft = 0;
+    // Возвращаем кнопку "Начать игру" через секунду (чтобы игрок увидел поле)
+    setTimeout(() => {
+        mainBtn.style.display = 'block';
+        cashoutBtn.style.display = 'none';
+        multiplierTrack.scrollLeft = 0;
+    }, 1500);
 }
 
 // Забрать выигрыш
 cashoutBtn.addEventListener('click', () => {
-    if (!isGameActive || safeCellsRevealed === 0) return; // Защита от клика без открытых ячеек
+    if (!isGameActive || safeCellsRevealed === 0 || cashoutBtn.classList.contains('disabled')) return; 
     
     const winAmount = currentBet * currentMultiplier;
     balance += winAmount;
     updateBalance();
     
-    // Показываем все оставшиеся мины
+    isGameActive = false;
+    cashoutBtn.classList.add('disabled');
+
+    // Анимация раскрытия поля с задержкой
+    let delay = 0;
     document.querySelectorAll('.cell').forEach((cell, index) => {
         if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
-            cell.classList.add('revealed', 'mine');
-            cell.innerHTML = MINE_SVG;
-            cell.style.opacity = '0.5';
+            setTimeout(() => {
+                cell.classList.add('revealed', 'mine', 'reveal-anim');
+                cell.innerHTML = MINE_SVG;
+                cell.style.opacity = '0.5';
+                cell.classList.add('disabled');
+            }, delay);
+            delay += 30;
+        } else {
+            cell.classList.add('disabled');
         }
-        cell.classList.add('disabled');
     });
     
-    isGameActive = false;
-    
-    // Возвращаем кнопки
-    mainBtn.style.display = 'block';
-    cashoutBtn.style.display = 'none';
-    
-    // Сброс ленты
-    multiplierTrack.scrollLeft = 0;
+    // Возвращаем кнопку "Начать игру" через секунду
+    setTimeout(() => {
+        mainBtn.style.display = 'block';
+        cashoutBtn.style.display = 'none';
+        multiplierTrack.scrollLeft = 0;
+    }, 1500);
 });
 
 // Инициализация
