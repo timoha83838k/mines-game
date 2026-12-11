@@ -66,6 +66,7 @@ document.getElementById('minusMine').addEventListener('click', () => {
     minesCount--;
     minesCountEl.textContent = minesCount;
     totalSafeCells = GRID_SIZE - minesCount;
+    generateMultiplierTrack(); // Перестраиваем ленту при смене мин
 });
 
 document.getElementById('plusMine').addEventListener('click', () => {
@@ -73,6 +74,7 @@ document.getElementById('plusMine').addEventListener('click', () => {
     minesCount++;
     minesCountEl.textContent = minesCount;
     totalSafeCells = GRID_SIZE - minesCount;
+    generateMultiplierTrack();
 });
 
 // Генерация и отрисовка ленты множителей
@@ -80,20 +82,19 @@ function generateMultiplierTrack() {
     multiplierTrack.innerHTML = '';
     let currentM = 1.00;
     
-    // Генерируем карточки для всех возможных безопасных шагов
     for (let i = 1; i <= totalSafeCells; i++) {
-        // Вычисляем честный множитель для шага i
         let m = 1;
         for (let j = 0; j < i; j++) {
             m *= (GRID_SIZE - j) / (GRID_SIZE - minesCount - j);
         }
-        currentM = (m * 0.97).toFixed(2); // 3% комиссия
+        currentM = (m * 0.97).toFixed(2);
 
         const card = document.createElement('div');
         card.classList.add('multiplier-card');
         card.dataset.step = i;
         
-        // Если это шаг, на котором мы сейчас находимся - подсвечиваем
+        // Выделение пройденных шагов и активного
+        if (i < safeCellsRevealed) card.classList.add('passed');
         if (i === safeCellsRevealed) card.classList.add('active');
 
         card.innerHTML = `
@@ -104,7 +105,7 @@ function generateMultiplierTrack() {
     }
 }
 
-// Прокрутка ленты к текущему активному шагу
+// Прокрутка ленты
 function scrollToActiveMultiplier() {
     const activeCard = multiplierTrack.querySelector('.multiplier-card.active');
     if (activeCard) {
@@ -117,11 +118,21 @@ function updateTrackHighlight() {
     const cards = multiplierTrack.querySelectorAll('.multiplier-card');
     cards.forEach(card => card.classList.remove('active'));
     
-    const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
-    if (activeCard) {
-        activeCard.classList.add('active');
-        scrollToActiveMultiplier();
-    }
+    // Перебираем карточки: если шаг пройден - ставим passed, если текущий - active
+    cards.forEach(card => {
+        const step = parseInt(card.dataset.step);
+        if (step < safeCellsRevealed) {
+            card.classList.add('passed');
+            card.classList.remove('active');
+        } else if (step === safeCellsRevealed) {
+            card.classList.remove('passed');
+            card.classList.add('active');
+        } else {
+            card.classList.remove('passed', 'active');
+        }
+    });
+
+    scrollToActiveMultiplier();
 }
 
 // Начало игры
@@ -145,7 +156,6 @@ mainBtn.addEventListener('click', () => {
     safeCellsRevealed = 0;
     currentMultiplier = 1.00;
     
-    // Строим ленту для текущего количества мин
     generateMultiplierTrack();
     
     minesLocations = [];
@@ -160,7 +170,6 @@ mainBtn.addEventListener('click', () => {
     cashoutBtn.style.display = 'block';
     updateCashoutBtn();
     
-    // Скроллим в начало
     multiplierTrack.scrollLeft = 0;
 });
 
@@ -185,13 +194,13 @@ function handleCellClick(cell, index) {
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
-            // Получаем текущий множитель из карточки
+            // Берем множитель из текущей активной карточки
             const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
             if (activeCard) {
                 currentMultiplier = parseFloat(activeCard.querySelector('.mult-value').textContent.replace('x', ''));
             }
             
-            updateTrackHighlight(); // Подсвечиваем и скроллим ленту
+            updateTrackHighlight();
             updateCashoutBtn();
         }
 
@@ -257,16 +266,6 @@ cashoutBtn.addEventListener('click', () => {
 function resetButtons() {
     mainBtn.style.display = 'block';
     cashoutBtn.style.display = 'none';
-    // Возвращаем ленту на первый шаг
+    
     const firstCard = multiplierTrack.querySelector(`.multiplier-card[data-step="1"]`);
-    if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-}
-
-function closeOverlay() {
-    overlay.style.display = 'none';
-}
-
-// Инициализация
-createGrid();
-updateBalance();
-generateMultiplierTrack(); // Отрисовываем ленту при загрузке страницы
+    if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', inline: 'center',
