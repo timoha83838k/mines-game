@@ -1,0 +1,212 @@
+// Константы и состояние игры
+const GRID_SIZE = 25;
+let balance = 6357; // Начальный баланс как на скрине
+let currentBet = 10;
+let minesCount = 3;
+let isGameActive = false;
+let safeCellsRevealed = 0;
+let totalSafeCells = GRID_SIZE - minesCount;
+let minesLocations = [];
+let currentMultiplier = 1.09;
+
+// DOM элементы
+const gridEl = document.getElementById('grid');
+const balanceEl = document.getElementById('balance');
+const betInput = document.getElementById('betInput');
+const minesCountEl = document.getElementById('minesCount');
+const mainBtn = document.getElementById('mainBtn');
+const cashoutBtn = document.getElementById('cashoutBtn');
+const cashoutAmountEl = document.getElementById('cashoutAmount');
+const currentMultiplierEl = document.getElementById('currentMultiplier');
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlayTitle');
+const overlayText = document.getElementById('overlayText');
+
+// SVG иконки для ячеек
+const GEM_SVG = `<svg class="gem-icon" viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2zm0 3.5L18.5 12 12 18.5 5.5 12 12 5.5z"/></svg>`;
+const MINE_SVG = `<svg class="mine-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`;
+
+// Инициализация поля
+function createGrid() {
+    gridEl.innerHTML = '';
+    for (let i = 0; i < GRID_SIZE; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.dataset.index = i;
+        cell.addEventListener('click', () => handleCellClick(cell, i));
+        gridEl.appendChild(cell);
+    }
+}
+
+// Обновление баланса
+function updateBalance() {
+    balanceEl.textContent = balance.toLocaleString('ru-RU');
+}
+
+// Смена ставки
+function setBet(type) {
+    if (isGameActive) return;
+    let val = parseFloat(betInput.value) || 0;
+    if (type === 'half') val = Math.max(1, Math.floor(val / 2));
+    if (type === 'double') val = val * 2;
+    if (type === 'max') val = Math.floor(balance);
+    betInput.value = val;
+}
+
+// Изменение количества мин
+document.getElementById('minusMine').addEventListener('click', () => {
+    if (isGameActive || minesCount <= 1) return;
+    minesCount--;
+    minesCountEl.textContent = minesCount;
+    totalSafeCells = GRID_SIZE - minesCount;
+});
+
+document.getElementById('plusMine').addEventListener('click', () => {
+    if (isGameActive || minesCount >= 24) return;
+    minesCount++;
+    minesCountEl.textContent = minesCount;
+    totalSafeCells = GRID_SIZE - minesCount;
+});
+
+// Расчет множителя
+function calculateMultiplier() {
+    if (safeCellsRevealed === 0) return 1.00;
+    let m = 1;
+    for (let i = 0; i < safeCellsRevealed; i++) {
+        m *= (GRID_SIZE - i) / (GRID_SIZE - minesCount - i);
+    }
+    return (m * 0.97).toFixed(2); 
+}
+
+// Начало игры
+mainBtn.addEventListener('click', () => {
+    currentBet = parseFloat(betInput.value);
+    
+    if (isNaN(currentBet) || currentBet < 1) {
+        alert("Минимальная ставка 1!");
+        return;
+    }
+    if (currentBet > balance) {
+        alert("Недостаточно средств!");
+        return;
+    }
+
+    balance -= currentBet;
+    updateBalance();
+    
+    createGrid();
+    isGameActive = true;
+    safeCellsRevealed = 0;
+    currentMultiplier = 1.00;
+    currentMultiplierEl.textContent = 'x1.00';
+    
+    minesLocations = [];
+    while (minesLocations.length < minesCount) {
+        const rand = Math.floor(Math.random() * GRID_SIZE);
+        if (!minesLocations.includes(rand)) {
+            minesLocations.push(rand);
+        }
+    }
+
+    mainBtn.style.display = 'none';
+    cashoutBtn.style.display = 'block';
+    updateCashoutBtn();
+});
+
+// Обновление кнопки "Забрать"
+function updateCashoutBtn() {
+    const winAmount = currentBet * currentMultiplier;
+    cashoutAmountEl.textContent = winAmount.toFixed(2);
+}
+
+// Клик по ячейке
+function handleCellClick(cell, index) {
+    if (!isGameActive || cell.classList.contains('revealed')) return;
+
+    cell.classList.add('revealed', 'disabled');
+
+    if (minesLocations.includes(index)) {
+        cell.classList.add('mine');
+        cell.innerHTML = MINE_SVG;
+        gameOver(false);
+    } else {
+        cell.innerHTML = GEM_SVG;
+        safeCellsRevealed++;
+        
+        if (safeCellsRevealed > 0) {
+            currentMultiplier = parseFloat(calculateMultiplier());
+            currentMultiplierEl.textContent = 'x' + currentMultiplier.toFixed(2);
+            updateCashoutBtn();
+        }
+
+        if (safeCellsRevealed === totalSafeCells) {
+            gameOver(true);
+        }
+    }
+}
+
+// Завершение игры
+function gameOver(isWin) {
+    isGameActive = false;
+    
+    document.querySelectorAll('.cell').forEach((cell, index) => {
+        if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
+            cell.classList.add('revealed', 'mine');
+            cell.innerHTML = MINE_SVG;
+            cell.style.opacity = '0.5';
+        }
+        cell.classList.add('disabled');
+    });
+
+    if (isWin) {
+        const winAmount = currentBet * currentMultiplier;
+        balance += winAmount;
+        updateBalance();
+        overlayTitle.textContent = "Вы выиграли! 🎉";
+        overlayText.textContent = `Ваш выигрыш: ${winAmount.toFixed(2)} ⭐`;
+        overlay.style.display = 'flex';
+        resetButtons();
+    } else {
+        overlayTitle.textContent = "Вы проиграли! 💥";
+        overlayText.textContent = "Вы наступили на мину.";
+        overlay.style.display = 'flex';
+        resetButtons();
+    }
+}
+
+// Забрать выигрыш
+cashoutBtn.addEventListener('click', () => {
+    if (!isGameActive) return;
+    
+    const winAmount = currentBet * currentMultiplier;
+    balance += winAmount;
+    updateBalance();
+    
+    document.querySelectorAll('.cell').forEach((cell, index) => {
+        if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
+            cell.classList.add('revealed', 'mine');
+            cell.innerHTML = MINE_SVG;
+            cell.style.opacity = '0.5';
+        }
+        cell.classList.add('disabled');
+    });
+    
+    isGameActive = false;
+    overlayTitle.textContent = "Вы забрали выигрыш! 💰";
+    overlayText.textContent = `Выигрыш: ${winAmount.toFixed(2)} ⭐`;
+    overlay.style.display = 'flex';
+    resetButtons();
+});
+
+function resetButtons() {
+    mainBtn.style.display = 'block';
+    cashoutBtn.style.display = 'none';
+}
+
+function closeOverlay() {
+    overlay.style.display = 'none';
+}
+
+// Инициализация
+createGrid();
+updateBalance();
