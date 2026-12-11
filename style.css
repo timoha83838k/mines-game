@@ -36,7 +36,7 @@ body {
     height: 100dvh;
     width: 100vw;
     overflow: hidden;
-    padding: 8px;
+    padding: 6px; 
 }
 
 .app-container {
@@ -46,7 +46,7 @@ body {
     max-height: 850px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px; 
     touch-action: none;
 }
 
@@ -219,28 +219,24 @@ body {
 }
 .multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
-/* --- Контейнер для сетки (РЕШАЕТ ПРОБЛЕМУ) --- */
-.grid-container {
-    flex: 1; 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 0; /* Важно! */
-    overflow: hidden;
-    max-height: 42vh; /* ЖЕСТКОЕ ОГРАНИЧЕНИЕ ВЫСОТЫ ПОЛЯ */
-}
-
+/* --- Игровое поле (ТЕПЕРЬ БЕЗ ОБЕРТКИ, КАК РАНЬШЕ) --- */
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px; 
+    padding: 0 5px;
+    flex: 1; 
+    min-height: 0; 
+    aspect-ratio: 1 / 1; 
+    margin: 0 auto;
     width: 100%;
     max-width: 400px;
-    aspect-ratio: 1 / 1; /* Держим квадрат */
+    /* Убрали max-height, чтобы сетка не сплющивалась */
 }
 
 .cell {
     background: var(--cell-bg);
+    aspect-ratio: 1 / 1;
     border-radius: 8px; 
     display: flex;
     justify-content: center;
