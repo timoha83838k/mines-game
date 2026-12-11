@@ -1,3 +1,12 @@
+// --- ФИКСАЦИЯ ВЫСОТЫ ДЛЯ МОБИЛЬНЫХ БРАУЗЕРОВ ---
+function setAppHeight() {
+    document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
+}
+window.addEventListener('resize', setAppHeight);
+window.addEventListener('orientationchange', setAppHeight);
+setAppHeight();
+document.body.style.height = 'var(--app-height)';
+
 // --- ЗАЩИТА ОТ КОПИРОВАНИЯ И КОНТЕКСТНОГО МЕНЮ ---
 document.addEventListener('contextmenu', event => event.preventDefault());
 document.addEventListener('copy', event => event.preventDefault());
