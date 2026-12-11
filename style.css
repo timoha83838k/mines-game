@@ -1,7 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
 
 :root {
-    /* Твоя палитра */
     --bg-color: #06152A;
     --panel-bg: #0A2B56;
     --panel-gloss: linear-gradient(145deg, #0d366a, #082247);
@@ -20,7 +19,12 @@
     margin: 0;
     padding: 0;
     font-family: 'Inter', sans-serif;
+    /* Отключение выделения текста */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
 }
 
 body {
@@ -30,16 +34,21 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    padding: 10px;
+    height: 100dvh; /* Динамическая высота экрана (решает проблему скролла на iOS/Android) */
+    width: 100vw;
+    overflow: hidden; /* Запрет скролла страницы */
+    padding: 8px;
 }
 
 .app-container {
     width: 100%;
     max-width: 420px;
+    height: 100%;
+    max-height: 850px;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 8px; /* Уменьшили отступы между блоками */
+    touch-action: none;
 }
 
 /* --- Верхняя панель --- */
@@ -48,13 +57,14 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 0 5px;
+    flex-shrink: 0;
 }
 
 .logo-area {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
     background: linear-gradient(90deg, #a855f7, #6c5ce7);
     -webkit-background-clip: text;
@@ -73,18 +83,18 @@ body {
     background: var(--panel-gloss);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.3);
-    padding: 6px 14px;
+    padding: 5px 12px;
     border-radius: 20px;
     display: flex;
     align-items: center;
     gap: 6px;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .balance-pill svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     fill: var(--gold);
 }
 
@@ -93,22 +103,17 @@ body {
     box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
     color: white;
     border: none;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 20px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12px;
     cursor: pointer;
     transition: 0.2s;
 }
 
-.btn-deposit:hover {
-    filter: brightness(1.1);
-    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.6);
-}
-
 .avatar {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: var(--panel-bg);
     border: 2px solid rgba(255,255,255,0.1);
@@ -121,8 +126,8 @@ body {
 }
 
 .avatar svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     fill: var(--text-muted);
     margin-top: 4px;
 }
@@ -133,69 +138,59 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 0 5px;
+    flex-shrink: 0;
 }
 
 .info-icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     fill: var(--text-muted);
     cursor: pointer;
-    transition: 0.2s;
 }
-.info-icon:hover { fill: var(--text-main); }
 
 .multiplier-display {
     background: var(--panel-gloss);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.3);
-    padding: 6px 14px;
+    padding: 5px 12px;
     border-radius: 12px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
-.multiplier-active {
-    color: var(--neon-cyan);
-}
-
-.multiplier-next {
-    color: var(--text-muted);
-    font-size: 12px;
-}
+.multiplier-active { color: var(--neon-cyan); }
+.multiplier-next { color: var(--text-muted); font-size: 11px; }
 
 /* --- Игровое поле --- */
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
+    gap: 8px;
     padding: 0 5px;
+    flex: 1; /* Позволяет сетке занимать оставшееся место */
+    min-height: 0; /* Важно для корректного сжатия */
+    aspect-ratio: 1 / 1; /* Квадратная форма */
+    max-height: 55vh; /* Ограничение высоты */
+    margin: 0 auto;
+    width: 100%;
+    max-width: 400px;
 }
 
 .cell {
     background: var(--cell-bg);
     aspect-ratio: 1 / 1;
-    border-radius: 12px;
+    border-radius: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
     box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.05);
-    transition: all 0.2s;
+    transition: all 0.15s;
     position: relative;
     border: 1px solid rgba(255,255,255,0.02);
-}
-
-.cell:hover:not(.disabled) {
-    background: var(--cell-hover);
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4), 0 0 12px var(--glass-border);
-    border-color: var(--glass-border);
-}
-
-.cell:active:not(.disabled) {
-    transform: scale(0.95);
 }
 
 .cell.revealed {
@@ -223,33 +218,33 @@ body {
 /* --- Панель управления --- */
 .controls {
     background: var(--panel-gloss);
-    border-radius: 20px;
-    padding: 15px;
+    border-radius: 16px;
+    padding: 10px 12px;
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.1);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .tabs {
     display: flex;
     background: rgba(0,0,0,0.2);
-    border-radius: 12px;
-    padding: 4px;
+    border-radius: 10px;
+    padding: 3px;
     border: 1px solid rgba(255,255,255,0.03);
 }
 
 .tab {
     flex: 1;
     text-align: center;
-    padding: 8px;
+    padding: 6px;
     border-radius: 8px;
     color: var(--text-muted);
     cursor: pointer;
     font-weight: 600;
-    font-size: 13px;
-    transition: 0.2s;
+    font-size: 12px;
 }
 
 .tab.active {
@@ -262,7 +257,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .input-group {
@@ -270,16 +265,16 @@ body {
     border-radius: 10px;
     display: flex;
     align-items: center;
-    padding: 8px 12px;
+    padding: 6px 10px;
     flex: 1;
     border: 1px solid rgba(255,255,255,0.03);
 }
 
 .input-group svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     fill: var(--gold);
-    margin-right: 8px;
+    margin-right: 6px;
 }
 
 .input-group input {
@@ -287,28 +282,26 @@ body {
     border: none;
     color: white;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15px;
     width: 100%;
     outline: none;
 }
 
 .quick-btns {
     display: flex;
-    gap: 5px;
+    gap: 4px;
 }
 
 .quick-btn {
     background: var(--cell-bg);
     border: none;
     color: var(--text-main);
-    padding: 8px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
-    font-size: 12px;
-    transition: 0.2s;
+    font-size: 11px;
 }
-.quick-btn:hover { background: var(--cell-hover); }
 
 .mines-row {
     display: flex;
@@ -321,8 +314,8 @@ body {
     align-items: center;
     background: rgba(0,0,0,0.2);
     border-radius: 10px;
-    padding: 4px;
-    gap: 8px;
+    padding: 3px;
+    gap: 6px;
     border: 1px solid rgba(255,255,255,0.03);
 }
 
@@ -330,55 +323,48 @@ body {
     background: var(--cell-bg);
     border: none;
     color: var(--text-main);
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
-    font-size: 18px;
+    font-size: 16px;
     cursor: pointer;
     font-weight: bold;
-    transition: 0.2s;
 }
-.mines-btn:hover { background: var(--cell-hover); }
 
 .mines-count {
     font-weight: 700;
-    font-size: 16px;
-    min-width: 20px;
+    font-size: 14px;
+    min-width: 16px;
     text-align: center;
 }
 
 .action-btn {
     width: 100%;
-    padding: 15px;
+    padding: 12px;
     border: none;
-    border-radius: 12px;
-    font-size: 16px;
+    border-radius: 10px;
+    font-size: 15px;
     font-weight: 800;
     cursor: pointer;
-    transition: 0.2s;
+    transition: 0.15s;
 }
 
 .btn-start {
     background: linear-gradient(135deg, #7c3aed, #6c5ce7);
     color: white;
-    box-shadow: 0 4px 0 #4a3e9e, 0 8px 15px rgba(108, 92, 231, 0.3);
+    box-shadow: 0 3px 0 #4a3e9e;
 }
 
 .btn-start:active {
-    transform: translateY(4px);
+    transform: translateY(3px);
     box-shadow: none;
 }
 
 .btn-cashout {
     background: linear-gradient(135deg, #FFD54A, #fca311);
     color: #000;
-    box-shadow: 0 4px 0 #cca03f, 0 8px 15px rgba(255, 213, 74, 0.3);
+    box-shadow: 0 3px 0 #cca03f;
     display: none;
-}
-
-.btn-cashout:active {
-    transform: translateY(4px);
-    box-shadow: none;
 }
 
 /* --- Модалка --- */
@@ -398,12 +384,12 @@ body {
     background: var(--panel-gloss);
     border: 1px solid var(--glass-border);
     box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
-    padding: 30px;
-    border-radius: 20px;
+    padding: 25px;
+    border-radius: 16px;
     text-align: center;
-    max-width: 320px;
+    max-width: 300px;
     width: 100%;
 }
 
-.overlay-content h2 { margin-bottom: 10px; font-size: 22px; }
-.overlay-content p { margin-bottom: 20px; color: var(--text-muted); font-size: 14px; }
+.overlay-content h2 { margin-bottom: 8px; font-size: 20px; }
+.overlay-content p { margin-bottom: 15px; color: var(--text-muted); font-size: 13px; }
