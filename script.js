@@ -14,6 +14,7 @@ let safeCellsRevealed = 0;
 let totalSafeCells = GRID_SIZE - minesCount;
 let minesLocations = [];
 let currentMultiplier = 1.00;
+let isAnimating = false; // Флаг для блокировки кликов во время анимации
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -135,6 +136,9 @@ function updateMainButtonText() {
 
 // НАЖАТИЕ НА ЕДИНСТВЕННУЮ КНОПКУ (Старт / Забрать)
 mainBtn.addEventListener('click', () => {
+    // ЗАЩИТА ОТ КЛИКОВ ВО ВРЕМЯ АНИМАЦИИ
+    if (isAnimating) return;
+
     // ЕСЛИ ИГРА НЕ АКТИВНА - ЗАПУСКАЕМ
     if (!isGameActive) {
         currentBet = parseFloat(betInput.value);
@@ -169,7 +173,7 @@ mainBtn.addEventListener('click', () => {
         // Меняем кнопку на СЕРУЮ с актуальной суммой (ставка * 1.00)
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
-        updateMainButtonText(); // Покажет "Забрать 10.00" (если ставка 10)
+        updateMainButtonText(); 
         
         multiplierTrack.scrollLeft = 0;
     } 
@@ -178,6 +182,9 @@ mainBtn.addEventListener('click', () => {
         // Если кнопка серая (сделан 0 ходов), клик игнорируется
         if (mainBtn.classList.contains('cashout-disabled')) return;
 
+        // Включаем блокировку кликов
+        isAnimating = true;
+
         // Забираем выигрыш
         const winAmount = currentBet * currentMultiplier;
         balance += winAmount;
@@ -185,7 +192,7 @@ mainBtn.addEventListener('click', () => {
         
         isGameActive = false;
         mainBtn.classList.remove('cashout-active');
-        mainBtn.classList.add('cashout-disabled'); // Блокируем до конца анимации
+        mainBtn.classList.add('cashout-disabled'); // Блокируем визуально
 
         // Анимация раскрытия поля
         let delay = 0;
@@ -203,18 +210,19 @@ mainBtn.addEventListener('click', () => {
             }
         });
         
-        // Возвращаем кнопку "Начать игру" через секунду
+        // Возвращаем кнопку "Начать игру" через секунду и снимаем блокировку
         setTimeout(() => {
             mainBtn.textContent = `Начать игру`;
             mainBtn.classList.remove('cashout-active', 'cashout-disabled');
             multiplierTrack.scrollLeft = 0;
+            isAnimating = false; // Снимаем блокировку
         }, 1500);
     }
 });
 
 // Клик по ячейке
 function handleCellClick(cell, index) {
-    if (!isGameActive || cell.classList.contains('revealed')) return;
+    if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
     cell.classList.add('revealed', 'disabled');
 
@@ -239,7 +247,7 @@ function handleCellClick(cell, index) {
                 mainBtn.classList.remove('cashout-disabled');
                 mainBtn.classList.add('cashout-active');
             }
-            updateMainButtonText(); // Покажет актуальную сумму с новым множителем
+            updateMainButtonText();
         }
 
         if (safeCellsRevealed === totalSafeCells) {
@@ -250,6 +258,9 @@ function handleCellClick(cell, index) {
 
 // Завершение игры (Анимация раскрытия)
 function gameOver(isWin) {
+    if (isAnimating) return;
+    isAnimating = true; // Блокируем клики
+
     isGameActive = false;
     mainBtn.classList.remove('cashout-active');
     mainBtn.classList.add('cashout-disabled');
@@ -277,13 +288,13 @@ function gameOver(isWin) {
         updateBalance();
     }
     
-    // Обновляем текст на кнопке на время анимации (покажет финальную сумму или проигрыш)
     updateMainButtonText();
 
     setTimeout(() => {
         mainBtn.textContent = `Начать игру`;
         mainBtn.classList.remove('cashout-active', 'cashout-disabled');
         multiplierTrack.scrollLeft = 0;
+        isAnimating = false; // Снимаем блокировку
     }, 1500);
 }
 
