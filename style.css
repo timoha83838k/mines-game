@@ -33,10 +33,15 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    /* Хак для мобильных браузеров и Telegram */
-    height: 100vh;
-    max-height: -webkit-fill-available;
+    
+    /* Жесткая фиксация для мобильных браузеров */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100vw;
+    height: 100vh;
     overflow: hidden;
     padding: 8px;
 }
@@ -45,11 +50,11 @@ body {
     width: 100%;
     max-width: 420px;
     height: 100%;
-    max-height: 850px;
     display: flex;
     flex-direction: column;
     gap: 6px;
     touch-action: none;
+    overflow: hidden; /* Запрещаем скролл внутри */
 }
 
 /* --- Верхняя панель --- */
@@ -221,24 +226,28 @@ body {
 }
 .multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
-/* --- Игровое поле (ЖЕСТКО ОГРАНИЧЕНО) --- */
+/* --- Обертка для сетки (решает проблему скролла) --- */
+.grid-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 0; /* Важно для флекс-контейнера */
+    overflow: hidden;
+    max-height: 48vh; /* Ограничиваем максимальную высоту поля */
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px; 
-    padding: 0 5px;
-    flex: 1; 
-    min-height: 0; 
-    aspect-ratio: 1 / 1; 
-    max-height: 46vh; /* Снизили до 46%, чтобы точно влезло в ТГ */
-    margin: 0 auto;
     width: 100%;
     max-width: 400px;
+    aspect-ratio: 1 / 1; /* Всегда квадрат */
 }
 
 .cell {
     background: var(--cell-bg);
-    aspect-ratio: 1 / 1;
     border-radius: 8px; 
     display: flex;
     justify-content: center;
@@ -366,7 +375,6 @@ body {
     align-items: center;
 }
 
-/* УВЕЛИЧЕННЫЙ БЛОК МИН */
 .mines-control {
     display: flex;
     align-items: center;
