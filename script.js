@@ -66,7 +66,7 @@ document.getElementById('minusMine').addEventListener('click', () => {
     minesCount--;
     minesCountEl.textContent = minesCount;
     totalSafeCells = GRID_SIZE - minesCount;
-    generateMultiplierTrack(); // Перестраиваем ленту при смене мин
+    generateMultiplierTrack(); 
 });
 
 document.getElementById('plusMine').addEventListener('click', () => {
@@ -77,7 +77,7 @@ document.getElementById('plusMine').addEventListener('click', () => {
     generateMultiplierTrack();
 });
 
-// Генерация и отрисовка ленты множителей
+// Генерация ленты
 function generateMultiplierTrack() {
     multiplierTrack.innerHTML = '';
     let currentM = 1.00;
@@ -93,7 +93,6 @@ function generateMultiplierTrack() {
         card.classList.add('multiplier-card');
         card.dataset.step = i;
         
-        // Выделение пройденных шагов и активного
         if (i < safeCellsRevealed) card.classList.add('passed');
         if (i === safeCellsRevealed) card.classList.add('active');
 
@@ -105,7 +104,7 @@ function generateMultiplierTrack() {
     }
 }
 
-// Прокрутка ленты
+// Прокрутка
 function scrollToActiveMultiplier() {
     const activeCard = multiplierTrack.querySelector('.multiplier-card.active');
     if (activeCard) {
@@ -113,12 +112,10 @@ function scrollToActiveMultiplier() {
     }
 }
 
-// Обновление статуса ленты при клике
+// Обновление обводки
 function updateTrackHighlight() {
     const cards = multiplierTrack.querySelectorAll('.multiplier-card');
-    cards.forEach(card => card.classList.remove('active'));
     
-    // Перебираем карточки: если шаг пройден - ставим passed, если текущий - active
     cards.forEach(card => {
         const step = parseInt(card.dataset.step);
         if (step < safeCellsRevealed) {
@@ -194,7 +191,6 @@ function handleCellClick(cell, index) {
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
-            // Берем множитель из текущей активной карточки
             const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
             if (activeCard) {
                 currentMultiplier = parseFloat(activeCard.querySelector('.mult-value').textContent.replace('x', ''));
@@ -268,4 +264,14 @@ function resetButtons() {
     cashoutBtn.style.display = 'none';
     
     const firstCard = multiplierTrack.querySelector(`.multiplier-card[data-step="1"]`);
-    if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', inline: 'center',
+    if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+}
+
+function closeOverlay() {
+    overlay.style.display = 'none';
+}
+
+// Инициализация
+createGrid();
+updateBalance();
+generateMultiplierTrack();
