@@ -21,8 +21,6 @@ const balanceEl = document.getElementById('balance');
 const betInput = document.getElementById('betInput');
 const minesCountEl = document.getElementById('minesCount');
 const mainBtn = document.getElementById('mainBtn');
-const cashoutBtn = document.getElementById('cashoutBtn');
-const cashoutAmountEl = document.getElementById('cashoutAmount');
 const multiplierTrack = document.getElementById('multiplierTrack');
 
 // SVG иконки
@@ -129,52 +127,85 @@ function updateTrackHighlight() {
     scrollToActiveMultiplier();
 }
 
-// Начало игры
+// НАЖАТИЕ НА ЕДИНСТВЕННУЮ КНОПКУ (Старт / Забрать)
 mainBtn.addEventListener('click', () => {
-    currentBet = parseFloat(betInput.value);
-    
-    if (isNaN(currentBet) || currentBet < 1) {
-        alert("Минимальная ставка 1!");
-        return;
-    }
-    if (currentBet > balance) {
-        alert("Недостаточно средств!");
-        return;
-    }
-
-    balance -= currentBet;
-    updateBalance();
-    
-    createGrid();
-    isGameActive = true;
-    safeCellsRevealed = 0;
-    currentMultiplier = 1.00;
-    
-    generateMultiplierTrack();
-    
-    minesLocations = [];
-    while (minesLocations.length < minesCount) {
-        const rand = Math.floor(Math.random() * GRID_SIZE);
-        if (!minesLocations.includes(rand)) {
-            minesLocations.push(rand);
+    // ЕСЛИ ИГРА НЕ АКТИВНА - ЗАПУСКАЕМ
+    if (!isGameActive) {
+        // ... (код старта, который был в прошлой версии, он ниже)
+        currentBet = parseFloat(betInput.value);
+        
+        if (isNaN(currentBet) || currentBet < 1) {
+            alert("Минимальная ставка 1!");
+            return;
         }
+        if (currentBet > balance) {
+            alert("Недостаточно средств!");
+            return;
+        }
+
+        balance -= currentBet;
+        updateBalance();
+        
+        createGrid();
+        isGameActive = true;
+        safeCellsRevealed = 0;
+        currentMultiplier = 1.00;
+        
+        generateMultiplierTrack();
+        
+        minesLocations = [];
+        while (minesLocations.length < minesCount) {
+            const rand = Math.floor(Math.random() * GRID_SIZE);
+            if (!minesLocations.includes(rand)) {
+                minesLocations.push(rand);
+            }
+        }
+
+        // Меняем кнопку на СЕРУЮ с текстом "Забрать [ставка]"
+        mainBtn.textContent = `Забрать ${currentBet.toFixed(2)}`;
+        mainBtn.classList.remove('btn-main');
+        mainBtn.classList.add('btn-main', 'cashout-disabled');
+        
+        multiplierTrack.scrollLeft = 0;
+    } 
+    // ЕСЛИ ИГРА АКТИВНА - ПРОБУЕМ ЗАБРАТЬ
+    else {
+        // Если кнопка серая (сделан 0 ходов), клик игнорируется
+        if (mainBtn.classList.contains('cashout-disabled')) return;
+
+        // Забираем выигрыш
+        const winAmount = currentBet * currentMultiplier;
+        balance += winAmount;
+        updateBalance();
+        
+        isGameActive = false;
+        mainBtn.classList.remove('cashout-active');
+        mainBtn.classList.add('cashout-disabled'); // Блокируем до конца анимации
+
+        // Анимация раскрытия поля
+        let delay = 0;
+        document.querySelectorAll('.cell').forEach((cell, index) => {
+            if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
+                setTimeout(() => {
+                    cell.classList.add('revealed', 'mine', 'reveal-anim');
+                    cell.innerHTML = MINE_SVG;
+                    cell.style.opacity = '0.5';
+                    cell.classList.add('disabled');
+                }, delay);
+                delay += 30;
+            } else {
+                cell.classList.add('disabled');
+            }
+        });
+        
+        // Возвращаем кнопку "Начать игру" через секунду
+        setTimeout(() => {
+            mainBtn.textContent = `Начать игру`;
+            mainBtn.classList.remove('cashout-active', 'cashout-disabled');
+            multiplierTrack.scrollLeft = 0;
+        }, 1500);
     }
-
-    mainBtn.style.display = 'none';
-    
-    // Показываем кнопку "Забрать", но делаем её НЕАКТИВНОЙ
-    cashoutBtn.style.display = 'block';
-    cashoutBtn.classList.add('disabled');
-    cashoutAmountEl.textContent = currentBet.toFixed(2); // Показываем ставку, а не выигрыш
-    
-    multiplierTrack.scrollLeft = 0;
 });
-
-// Обновление кнопки "Забрать"
-function updateCashoutBtn() {
-    const winAmount = currentBet * currentMultiplier;
-    cashoutAmountEl.textContent = winAmount.toFixed(2);
-}
 
 // Клик по ячейке
 function handleCellClick(cell, index) {
@@ -185,7 +216,7 @@ function handleCellClick(cell, index) {
     if (minesLocations.includes(index)) {
         cell.classList.add('mine');
         cell.innerHTML = MINE_SVG;
-        gameOver(false); // Проигрыш
+        gameOver(false);
     } else {
         cell.innerHTML = GEM_SVG;
         safeCellsRevealed++;
@@ -198,13 +229,16 @@ function handleCellClick(cell, index) {
             
             updateTrackHighlight();
             
-            // АКТИВИРУЕМ КНОПКУ "ЗАБРАТЬ" ПОСЛЕ ПЕРВОГО БЕЗОПАСНОГО КЛИКА
-            cashoutBtn.classList.remove('disabled');
-            updateCashoutBtn();
+            // АКТИВИРУЕМ КНОПКУ (делаем золотой)
+            if (mainBtn.classList.contains('cashout-disabled')) {
+                mainBtn.classList.remove('cashout-disabled');
+                mainBtn.classList.add('cashout-active');
+                mainBtn.textContent = `Забрать ${(currentBet * currentMultiplier).toFixed(2)}`;
+            }
         }
 
         if (safeCellsRevealed === totalSafeCells) {
-            gameOver(true); // Победа
+            gameOver(true);
         }
     }
 }
@@ -212,11 +246,9 @@ function handleCellClick(cell, index) {
 // Завершение игры (Анимация раскрытия)
 function gameOver(isWin) {
     isGameActive = false;
-    
-    // Кнопка "Забрать" становится серой и неактивной, так как игра окончена
-    cashoutBtn.classList.add('disabled');
+    mainBtn.classList.remove('cashout-active');
+    mainBtn.classList.add('cashout-disabled');
 
-    // Анимация раскрытия поля с задержкой
     let delay = 0;
     document.querySelectorAll('.cell').forEach((cell, index) => {
         if (!cell.classList.contains('revealed')) {
@@ -230,59 +262,22 @@ function gameOver(isWin) {
                 }
                 cell.classList.add('disabled');
             }, delay);
-            delay += 30; // Задержка 30мс между каждой ячейкой
+            delay += 30;
         }
     });
 
-    // Начисляем выигрыш только если игрок открыл все поле
     if (isWin) {
         const winAmount = currentBet * currentMultiplier;
         balance += winAmount;
         updateBalance();
     }
     
-    // Возвращаем кнопку "Начать игру" через секунду (чтобы игрок увидел поле)
     setTimeout(() => {
-        mainBtn.style.display = 'block';
-        cashoutBtn.style.display = 'none';
+        mainBtn.textContent = `Начать игру`;
+        mainBtn.classList.remove('cashout-active', 'cashout-disabled');
         multiplierTrack.scrollLeft = 0;
     }, 1500);
 }
-
-// Забрать выигрыш
-cashoutBtn.addEventListener('click', () => {
-    if (!isGameActive || safeCellsRevealed === 0 || cashoutBtn.classList.contains('disabled')) return; 
-    
-    const winAmount = currentBet * currentMultiplier;
-    balance += winAmount;
-    updateBalance();
-    
-    isGameActive = false;
-    cashoutBtn.classList.add('disabled');
-
-    // Анимация раскрытия поля с задержкой
-    let delay = 0;
-    document.querySelectorAll('.cell').forEach((cell, index) => {
-        if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
-            setTimeout(() => {
-                cell.classList.add('revealed', 'mine', 'reveal-anim');
-                cell.innerHTML = MINE_SVG;
-                cell.style.opacity = '0.5';
-                cell.classList.add('disabled');
-            }, delay);
-            delay += 30;
-        } else {
-            cell.classList.add('disabled');
-        }
-    });
-    
-    // Возвращаем кнопку "Начать игру" через секунду
-    setTimeout(() => {
-        mainBtn.style.display = 'block';
-        cashoutBtn.style.display = 'none';
-        multiplierTrack.scrollLeft = 0;
-    }, 1500);
-});
 
 // Инициализация
 createGrid();
