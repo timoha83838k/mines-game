@@ -25,13 +25,15 @@
         </div>
     </div>
 
-    <!-- Инфо-панель -->
+    <!-- Инфо-панель с лентой -->
     <div class="info-bar">
         <svg class="info-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
         
-        <div class="multiplier-display">
-            <span class="multiplier-active" id="currentMultiplier">x1.09</span>
-            <span class="multiplier-next">10 ⭐</span>
+        <!-- Новая лента множителей -->
+        <div class="multiplier-track-wrapper">
+            <div class="multiplier-track" id="multiplierTrack">
+                <!-- Карточки будут генерироваться в JS -->
+            </div>
         </div>
         
         <svg class="info-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
