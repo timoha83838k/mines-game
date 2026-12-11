@@ -19,7 +19,6 @@
     margin: 0;
     padding: 0;
     font-family: 'Inter', sans-serif;
-    /* Отключение выделения текста */
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
@@ -34,9 +33,9 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100dvh; /* Динамическая высота экрана (решает проблему скролла на iOS/Android) */
+    height: 100dvh;
     width: 100vw;
-    overflow: hidden; /* Запрет скролла страницы */
+    overflow: hidden;
     padding: 8px;
 }
 
@@ -47,7 +46,7 @@ body {
     max-height: 850px;
     display: flex;
     flex-direction: column;
-    gap: 8px; /* Уменьшили отступы между блоками */
+    gap: 8px; /* Вернули компактный отступ */
     touch-action: none;
 }
 
@@ -64,7 +63,7 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 22px;
+    font-size: 24px; /* Чуть больше стандартного */
     font-weight: 800;
     background: linear-gradient(90deg, #a855f7, #6c5ce7);
     -webkit-background-clip: text;
@@ -73,8 +72,8 @@ body {
 }
 
 .logo-star {
-    width: 18px;
-    height: 18px;
+    width: 20px; 
+    height: 20px;
     fill: var(--gold);
     filter: drop-shadow(0 0 5px rgba(255, 213, 74, 0.6));
 }
@@ -83,18 +82,18 @@ body {
     background: var(--panel-gloss);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.3);
-    padding: 5px 12px;
+    padding: 6px 14px; 
     border-radius: 20px;
     display: flex;
     align-items: center;
     gap: 6px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px; 
 }
 
 .balance-pill svg {
-    width: 14px;
-    height: 14px;
+    width: 16px; 
+    height: 16px;
     fill: var(--gold);
 }
 
@@ -103,17 +102,17 @@ body {
     box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
     color: white;
     border: none;
-    padding: 7px 14px;
+    padding: 8px 16px; 
     border-radius: 20px;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px; 
     cursor: pointer;
     transition: 0.2s;
 }
 
 .avatar {
-    width: 34px;
-    height: 34px;
+    width: 40px; 
+    height: 40px;
     border-radius: 50%;
     background: var(--panel-bg);
     border: 2px solid rgba(255,255,255,0.1);
@@ -126,8 +125,8 @@ body {
 }
 
 .avatar svg {
-    width: 20px;
-    height: 20px;
+    width: 22px; 
+    height: 22px;
     fill: var(--text-muted);
     margin-top: 4px;
 }
@@ -142,8 +141,8 @@ body {
 }
 
 .info-icon {
-    width: 18px;
-    height: 18px;
+    width: 22px; 
+    height: 22px;
     fill: var(--text-muted);
     cursor: pointer;
 }
@@ -152,17 +151,17 @@ body {
     background: var(--panel-gloss);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.3);
-    padding: 5px 12px;
+    padding: 6px 14px; 
     border-radius: 12px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 14px; 
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
 .multiplier-active { color: var(--neon-cyan); }
-.multiplier-next { color: var(--text-muted); font-size: 11px; }
+.multiplier-next { color: var(--text-muted); font-size: 12px; }
 
 /* --- Игровое поле --- */
 .grid {
@@ -170,10 +169,10 @@ body {
     grid-template-columns: repeat(5, 1fr);
     gap: 8px;
     padding: 0 5px;
-    flex: 1; /* Позволяет сетке занимать оставшееся место */
-    min-height: 0; /* Важно для корректного сжатия */
-    aspect-ratio: 1 / 1; /* Квадратная форма */
-    max-height: 55vh; /* Ограничение высоты */
+    flex: 1; 
+    min-height: 0; 
+    aspect-ratio: 1 / 1; 
+    max-height: 55vh; 
     margin: 0 auto;
     width: 100%;
     max-width: 400px;
