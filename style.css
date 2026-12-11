@@ -219,7 +219,7 @@ body {
 }
 .multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
-/* --- Игровое поле --- */
+/* --- Игровое поле и АНИМАЦИЯ --- */
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -270,6 +270,16 @@ body {
 
 .cell .gem-icon { color: var(--neon-cyan); }
 .cell .mine-icon { color: white; }
+
+/* Анимация появления в конце игры */
+.cell.reveal-anim {
+    animation: popIn 0.3s ease-out forwards;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
 
 /* --- Панель управления --- */
 .controls {
@@ -397,6 +407,7 @@ body {
     text-align: center;
 }
 
+/* --- Кнопки действий --- */
 .action-btn {
     width: 100%;
     padding: 10px; 
@@ -413,7 +424,6 @@ body {
     color: white;
     box-shadow: 0 3px 0 #4a3e9e;
 }
-
 .btn-start:active {
     transform: translateY(3px);
     box-shadow: none;
@@ -423,5 +433,14 @@ body {
     background: linear-gradient(135deg, #FFD54A, #fca311);
     color: #000;
     box-shadow: 0 3px 0 #cca03f;
-    display: none;
+}
+
+/* Стили для неактивной (серой) кнопки */
+.btn-cashout.disabled {
+    background: #112a4a;
+    color: var(--text-muted);
+    box-shadow: 0 3px 0 #0a1b32;
+    cursor: not-allowed;
+    transform: none !important;
+    pointer-events: none; /* Отключаем нажатие */
 }
