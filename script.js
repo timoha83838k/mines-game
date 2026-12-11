@@ -13,7 +13,7 @@ let isGameActive = false;
 let safeCellsRevealed = 0;
 let totalSafeCells = GRID_SIZE - minesCount;
 let minesLocations = [];
-let currentMultiplier = 1.09;
+let currentMultiplier = 1.00;
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -23,14 +23,15 @@ const minesCountEl = document.getElementById('minesCount');
 const mainBtn = document.getElementById('mainBtn');
 const cashoutBtn = document.getElementById('cashoutBtn');
 const cashoutAmountEl = document.getElementById('cashoutAmount');
-const currentMultiplierEl = document.getElementById('currentMultiplier');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlayTitle');
 const overlayText = document.getElementById('overlayText');
+const multiplierTrack = document.getElementById('multiplierTrack');
 
-// SVG иконки для ячеек
+// SVG иконки
 const GEM_SVG = `<svg class="gem-icon" viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2zm0 3.5L18.5 12 12 18.5 5.5 12 12 5.5z"/></svg>`;
 const MINE_SVG = `<svg class="mine-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`;
+const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
 // Инициализация поля
 function createGrid() {
@@ -74,14 +75,53 @@ document.getElementById('plusMine').addEventListener('click', () => {
     totalSafeCells = GRID_SIZE - minesCount;
 });
 
-// Расчет множителя
-function calculateMultiplier() {
-    if (safeCellsRevealed === 0) return 1.00;
-    let m = 1;
-    for (let i = 0; i < safeCellsRevealed; i++) {
-        m *= (GRID_SIZE - i) / (GRID_SIZE - minesCount - i);
+// Генерация и отрисовка ленты множителей
+function generateMultiplierTrack() {
+    multiplierTrack.innerHTML = '';
+    let currentM = 1.00;
+    
+    // Генерируем карточки для всех возможных безопасных шагов
+    for (let i = 1; i <= totalSafeCells; i++) {
+        // Вычисляем честный множитель для шага i
+        let m = 1;
+        for (let j = 0; j < i; j++) {
+            m *= (GRID_SIZE - j) / (GRID_SIZE - minesCount - j);
+        }
+        currentM = (m * 0.97).toFixed(2); // 3% комиссия
+
+        const card = document.createElement('div');
+        card.classList.add('multiplier-card');
+        card.dataset.step = i;
+        
+        // Если это шаг, на котором мы сейчас находимся - подсвечиваем
+        if (i === safeCellsRevealed) card.classList.add('active');
+
+        card.innerHTML = `
+            <div class="stars-count">${STAR_SVG} ${i}</div>
+            <div class="mult-value">x${currentM}</div>
+        `;
+        multiplierTrack.appendChild(card);
     }
-    return (m * 0.97).toFixed(2); 
+}
+
+// Прокрутка ленты к текущему активному шагу
+function scrollToActiveMultiplier() {
+    const activeCard = multiplierTrack.querySelector('.multiplier-card.active');
+    if (activeCard) {
+        activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+}
+
+// Обновление статуса ленты при клике
+function updateTrackHighlight() {
+    const cards = multiplierTrack.querySelectorAll('.multiplier-card');
+    cards.forEach(card => card.classList.remove('active'));
+    
+    const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
+    if (activeCard) {
+        activeCard.classList.add('active');
+        scrollToActiveMultiplier();
+    }
 }
 
 // Начало игры
@@ -104,7 +144,9 @@ mainBtn.addEventListener('click', () => {
     isGameActive = true;
     safeCellsRevealed = 0;
     currentMultiplier = 1.00;
-    currentMultiplierEl.textContent = 'x1.00';
+    
+    // Строим ленту для текущего количества мин
+    generateMultiplierTrack();
     
     minesLocations = [];
     while (minesLocations.length < minesCount) {
@@ -117,6 +159,9 @@ mainBtn.addEventListener('click', () => {
     mainBtn.style.display = 'none';
     cashoutBtn.style.display = 'block';
     updateCashoutBtn();
+    
+    // Скроллим в начало
+    multiplierTrack.scrollLeft = 0;
 });
 
 // Обновление кнопки "Забрать"
@@ -140,8 +185,13 @@ function handleCellClick(cell, index) {
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
-            currentMultiplier = parseFloat(calculateMultiplier());
-            currentMultiplierEl.textContent = 'x' + currentMultiplier.toFixed(2);
+            // Получаем текущий множитель из карточки
+            const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
+            if (activeCard) {
+                currentMultiplier = parseFloat(activeCard.querySelector('.mult-value').textContent.replace('x', ''));
+            }
+            
+            updateTrackHighlight(); // Подсвечиваем и скроллим ленту
             updateCashoutBtn();
         }
 
@@ -207,6 +257,9 @@ cashoutBtn.addEventListener('click', () => {
 function resetButtons() {
     mainBtn.style.display = 'block';
     cashoutBtn.style.display = 'none';
+    // Возвращаем ленту на первый шаг
+    const firstCard = multiplierTrack.querySelector(`.multiplier-card[data-step="1"]`);
+    if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
 
 function closeOverlay() {
@@ -216,3 +269,4 @@ function closeOverlay() {
 // Инициализация
 createGrid();
 updateBalance();
+generateMultiplierTrack(); // Отрисовываем ленту при загрузке страницы
