@@ -1,6 +1,12 @@
+// --- ЗАЩИТА ОТ КОПИРОВАНИЯ И КОНТЕКСТНОГО МЕНЮ ---
+document.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('copy', event => event.preventDefault());
+document.addEventListener('cut', event => event.preventDefault());
+document.addEventListener('selectstart', event => event.preventDefault());
+
 // Константы и состояние игры
 const GRID_SIZE = 25;
-let balance = 6357; // Начальный баланс как на скрине
+let balance = 6357; 
 let currentBet = 10;
 let minesCount = 3;
 let isGameActive = false;
@@ -40,7 +46,7 @@ function createGrid() {
 
 // Обновление баланса
 function updateBalance() {
-    balanceEl.textContent = balance.toLocaleString('ru-RU');
+    balanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
 }
 
 // Смена ставки
