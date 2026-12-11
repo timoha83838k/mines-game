@@ -206,10 +206,9 @@ body {
     font-weight: 700;
 }
 
-/* Звезда в ленте */
 .multiplier-card .stars-count svg {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     fill: var(--gold);
 }
 
@@ -337,13 +336,6 @@ body {
     border: 1px solid rgba(255,255,255,0.03);
 }
 
-.star-icon {
-    width: 14px;
-    height: 14px;
-    fill: var(--gold);
-    margin-right: 6px;
-}
-
 .input-group input {
     background: transparent;
     border: none;
@@ -399,19 +391,6 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-}
-
-.mine-icon-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Иконка бомбы в панели управления */
-.mine-icon-wrapper svg {
-    width: 18px;
-    height: 18px;
-    fill: var(--text-main);
 }
 
 .mines-count {
