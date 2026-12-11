@@ -36,7 +36,7 @@ body {
     height: 100dvh;
     width: 100vw;
     overflow: hidden;
-    padding: 6px; 
+    padding: 8px;
 }
 
 .app-container {
@@ -46,7 +46,7 @@ body {
     max-height: 850px;
     display: flex;
     flex-direction: column;
-    gap: 6px; 
+    gap: 8px;
     touch-action: none;
 }
 
@@ -219,7 +219,7 @@ body {
 }
 .multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
-/* --- Игровое поле (ТЕПЕРЬ БЕЗ ОБЕРТКИ, КАК РАНЬШЕ) --- */
+/* --- Игровое поле (ИСПРАВЛЕНО) --- */
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -227,11 +227,14 @@ body {
     padding: 0 5px;
     flex: 1; 
     min-height: 0; 
-    aspect-ratio: 1 / 1; 
-    margin: 0 auto;
+    
+    /* ЖЕСТКАЯ НАСТРОЙКА, ЧТОБЫ НЕ ОБРЕЗАЛОСЬ */
     width: 100%;
     max-width: 400px;
-    /* Убрали max-height, чтобы сетка не сплющивалась */
+    max-height: 55vh; /* Ограничиваем, чтобы влезло */
+    aspect-ratio: 1 / 1; 
+    margin: 0 auto;
+    align-self: center; /* Центрируем по вертикали */
 }
 
 .cell {
