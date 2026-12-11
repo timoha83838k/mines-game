@@ -23,9 +23,6 @@ const minesCountEl = document.getElementById('minesCount');
 const mainBtn = document.getElementById('mainBtn');
 const cashoutBtn = document.getElementById('cashoutBtn');
 const cashoutAmountEl = document.getElementById('cashoutAmount');
-const overlay = document.getElementById('overlay');
-const overlayTitle = document.getElementById('overlayTitle');
-const overlayText = document.getElementById('overlayText');
 const multiplierTrack = document.getElementById('multiplierTrack');
 
 // SVG иконки
@@ -164,9 +161,7 @@ mainBtn.addEventListener('click', () => {
     }
 
     mainBtn.style.display = 'none';
-    cashoutBtn.style.display = 'block';
-    updateCashoutBtn();
-    
+    cashoutBtn.style.display = 'none'; // СКРЫВАЕМ КНОПКУ "ЗАБРАТЬ" ДО ПЕРВОГО КЛИКА
     multiplierTrack.scrollLeft = 0;
 });
 
@@ -197,6 +192,9 @@ function handleCellClick(cell, index) {
             }
             
             updateTrackHighlight();
+            
+            // ПОКАЗЫВАЕМ КНОПКУ "ЗАБРАТЬ" ТОЛЬКО ПОСЛЕ ПЕРВОГО ОТКРЫТИЯ
+            cashoutBtn.style.display = 'block';
             updateCashoutBtn();
         }
 
@@ -206,43 +204,52 @@ function handleCellClick(cell, index) {
     }
 }
 
-// Завершение игры
+// Завершение игры (Показываем все мины и звезды)
 function gameOver(isWin) {
     isGameActive = false;
     
+    // Раскрываем ВСЕ ячейки
     document.querySelectorAll('.cell').forEach((cell, index) => {
-        if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
-            cell.classList.add('revealed', 'mine');
+        if (!cell.classList.contains('revealed')) {
+            if (minesLocations.includes(index)) {
+                cell.classList.add('revealed', 'mine');
+                cell.innerHTML = MINE_SVG;
+            } else {
+                cell.classList.add('revealed');
+                cell.innerHTML = GEM_SVG;
+            }
+        } else if (minesLocations.includes(index) && !cell.classList.contains('mine')) {
+            // Если каким-то образом мина была открыта (не должно быть), перекрашиваем
+            cell.classList.add('mine');
             cell.innerHTML = MINE_SVG;
-            cell.style.opacity = '0.5';
         }
         cell.classList.add('disabled');
     });
 
+    // Начисляем выигрыш только если игрок сам нажал "Забрать" или открыл все поле
     if (isWin) {
         const winAmount = currentBet * currentMultiplier;
         balance += winAmount;
         updateBalance();
-        overlayTitle.textContent = "Вы выиграли! 🎉";
-        overlayText.textContent = `Ваш выигрыш: ${winAmount.toFixed(2)} ⭐`;
-        overlay.style.display = 'flex';
-        resetButtons();
-    } else {
-        overlayTitle.textContent = "Вы проиграли! 💥";
-        overlayText.textContent = "Вы наступили на мину.";
-        overlay.style.display = 'flex';
-        resetButtons();
     }
+    
+    // Возвращаем кнопку "Начать игру", скрываем "Забрать"
+    mainBtn.style.display = 'block';
+    cashoutBtn.style.display = 'none';
+    
+    // Сброс ленты в начало
+    multiplierTrack.scrollLeft = 0;
 }
 
 // Забрать выигрыш
 cashoutBtn.addEventListener('click', () => {
-    if (!isGameActive) return;
+    if (!isGameActive || safeCellsRevealed === 0) return; // Защита от клика без открытых ячеек
     
     const winAmount = currentBet * currentMultiplier;
     balance += winAmount;
     updateBalance();
     
+    // Показываем все оставшиеся мины
     document.querySelectorAll('.cell').forEach((cell, index) => {
         if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
             cell.classList.add('revealed', 'mine');
@@ -253,23 +260,14 @@ cashoutBtn.addEventListener('click', () => {
     });
     
     isGameActive = false;
-    overlayTitle.textContent = "Вы забрали выигрыш! 💰";
-    overlayText.textContent = `Выигрыш: ${winAmount.toFixed(2)} ⭐`;
-    overlay.style.display = 'flex';
-    resetButtons();
-});
-
-function resetButtons() {
+    
+    // Возвращаем кнопки
     mainBtn.style.display = 'block';
     cashoutBtn.style.display = 'none';
     
-    const firstCard = multiplierTrack.querySelector(`.multiplier-card[data-step="1"]`);
-    if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', inline: 'center' });
-}
-
-function closeOverlay() {
-    overlay.style.display = 'none';
-}
+    // Сброс ленты
+    multiplierTrack.scrollLeft = 0;
+});
 
 // Инициализация
 createGrid();
