@@ -23,7 +23,7 @@ let demoBalance = 10000;
 
 // АВТО РЕЖИМ
 let isAutoMode = false;
-let autoStopMultiplier = 1.50;
+let autoStopStars = 3; // Сколько звезд открыть
 let autoInterval = null;
 
 // DOM элементы
@@ -110,7 +110,6 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
-            // Клик в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -244,7 +243,8 @@ function autoPlayStep() {
         return;
     }
 
-    if (currentMultiplier >= autoStopMultiplier) {
+    // Если открыто нужное количество звезд - останавливаемся
+    if (safeCellsRevealed >= autoStopStars) {
         clearInterval(autoInterval);
         if (!mainBtn.classList.contains('cashout-disabled')) {
             mainBtn.click();
@@ -284,10 +284,10 @@ mainBtn.addEventListener('click', () => {
 
         if (isAutoMode) {
             minesCount = parseInt(document.getElementById('autoMinesInput').value);
-            autoStopMultiplier = parseFloat(document.getElementById('autoStopInput').value);
+            autoStopStars = parseInt(document.getElementById('autoStarsInput').value);
             
             if (minesCount < 2 || minesCount > 24) { alert("Мины: от 2 до 24"); return; }
-            if (autoStopMultiplier < 1.01) { alert("Коэффициент должен быть > 1.01"); return; }
+            if (autoStopStars < 1) { alert("Звезды: минимум 1"); return; }
             
             minesCountEl.textContent = minesCount;
             totalSafeCells = GRID_SIZE - minesCount;
