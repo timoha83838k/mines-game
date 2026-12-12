@@ -15,6 +15,7 @@ let totalSafeCells = GRID_SIZE - minesCount;
 let minesLocations = [];
 let currentMultiplier = 1.00;
 let isAnimating = false;
+const MAX_MULTIPLIER = 1000; // Ограничение максимального коэффициента
 
 // ДЕМО РЕЖИМ
 let isDemoMode = false;
@@ -68,14 +69,12 @@ closeFairBtn.addEventListener('click', () => {
     fairModal.style.display = 'none';
 });
 
-// Закрытие по клику на фон
 rulesModal.addEventListener('click', (e) => {
     if (e.target === rulesModal) rulesModal.style.display = 'none';
 });
 fairModal.addEventListener('click', (e) => {
     if (e.target === fairModal) fairModal.style.display = 'none';
 });
-// -----------------------
 
 // Инициализация поля
 function createGrid() {
@@ -104,6 +103,7 @@ tabMain.addEventListener('click', () => {
     tabDemo.classList.remove('active');
     demoBadge.style.display = 'none';
     updateBalance();
+    updateMainButtonText();
 });
 
 tabDemo.addEventListener('click', () => {
@@ -113,6 +113,7 @@ tabDemo.addEventListener('click', () => {
     tabMain.classList.remove('active');
     demoBadge.style.display = 'block';
     updateBalance();
+    updateMainButtonText();
 });
 
 // Смена ставки
@@ -126,9 +127,9 @@ function setBet(type) {
     betInput.value = val;
 }
 
-// Изменение количества мин (МИНИМУМ 2)
+// Изменение количества мин (МИНИМУМ 2, МАКСИМУМ 24)
 document.getElementById('minusMine').addEventListener('click', () => {
-    if (isGameActive || minesCount <= 2) return; // Теперь минимум 2
+    if (isGameActive || minesCount <= 2) return; 
     minesCount--;
     minesCountEl.textContent = minesCount;
     totalSafeCells = GRID_SIZE - minesCount;
@@ -143,17 +144,23 @@ document.getElementById('plusMine').addEventListener('click', () => {
     generateMultiplierTrack();
 });
 
-// Генерация ленты
+// ГЕНЕРАЦИЯ ЛЕНТЫ (ОБНОВЛЕНО)
 function generateMultiplierTrack() {
     multiplierTrack.innerHTML = '';
     let currentM = 1.00;
     
     for (let i = 1; i <= totalSafeCells; i++) {
+        // Честная математика: умножаем на вероятность угадать
         let m = 1;
         for (let j = 0; j < i; j++) {
             m *= (GRID_SIZE - j) / (GRID_SIZE - minesCount - j);
         }
-        currentM = (m * 0.97).toFixed(2);
+        currentM = m * 0.97; // 3% комиссия
+
+        // Если множитель превысил потолок, прерываем генерацию ленты
+        if (currentM > MAX_MULTIPLIER) {
+            break;
+        }
 
         const card = document.createElement('div');
         card.classList.add('multiplier-card');
@@ -164,7 +171,7 @@ function generateMultiplierTrack() {
 
         card.innerHTML = `
             <div class="stars-count">${STAR_SVG} ${i}</div>
-            <div class="mult-value">x${currentM}</div>
+            <div class="mult-value">x${currentM.toFixed(2)}</div>
         `;
         multiplierTrack.appendChild(card);
     }
@@ -198,6 +205,10 @@ function updateTrackHighlight() {
 
 // Обновление текста на кнопке
 function updateMainButtonText() {
+    if (!isGameActive) {
+        mainBtn.textContent = 'Начать игру';
+        return;
+    }
     const winAmount = currentBet * currentMultiplier;
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
@@ -243,7 +254,7 @@ mainBtn.addEventListener('click', () => {
 
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
-        updateMainButtonText(); 
+        mainBtn.textContent = `Забрать ${currentBet.toFixed(2)}`; 
         
         multiplierTrack.scrollLeft = 0;
     } 
@@ -293,7 +304,6 @@ mainBtn.addEventListener('click', () => {
 function handleCellClick(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
-    // Логика демо-режима
     if (isDemoMode && minesLocations.includes(index)) {
         if (Math.random() < 0.50) { 
             let newMineIndex = -1;
@@ -328,9 +338,13 @@ function handleCellClick(cell, index) {
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
+            // Берем актуальный множитель из карточки
             const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
             if (activeCard) {
                 currentMultiplier = parseFloat(activeCard.querySelector('.mult-value').textContent.replace('x', ''));
+            } else {
+                // Если лента закончилась (достигнут потолок), ставим максимальный множитель
+                currentMultiplier = MAX_MULTIPLIER;
             }
             
             updateTrackHighlight();
