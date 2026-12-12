@@ -15,11 +15,16 @@ let totalSafeCells = GRID_SIZE - minesCount;
 let minesLocations = [];
 let currentMultiplier = 1.00;
 let isAnimating = false;
-const MAX_MULTIPLIER = 1000; // Ограничение максимального коэффициента
+const MAX_MULTIPLIER = 1000; 
 
 // ДЕМО РЕЖИМ
 let isDemoMode = false;
 let demoBalance = 10000;
+
+// АВТО РЕЖИМ
+let isAutoMode = false;
+let autoStopMultiplier = 1.50;
+let autoInterval = null;
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -31,6 +36,14 @@ const multiplierTrack = document.getElementById('multiplierTrack');
 const demoBadge = document.getElementById('demoBadge');
 const tabMain = document.getElementById('tabMain');
 const tabDemo = document.getElementById('tabDemo');
+
+// Переключатели Ручная/Авто
+const manualControls = document.getElementById('manualControls');
+const autoControls = document.getElementById('autoControls');
+const modeManual = document.getElementById('modeManual');
+const modeAuto = document.getElementById('modeAuto');
+const modeManual2 = document.getElementById('modeManual2');
+const modeAuto2 = document.getElementById('modeAuto2');
 
 // Модалки
 const questionBtn = document.getElementById('questionBtn');
@@ -55,26 +68,38 @@ function preloadImages() {
 }
 preloadImages();
 
-// --- МОДАЛЬНЫЕ ОКНА ---
-questionBtn.addEventListener('click', () => {
-    rulesModal.style.display = 'flex';
-});
-closeRulesBtn.addEventListener('click', () => {
-    rulesModal.style.display = 'none';
-});
-shieldBtn.addEventListener('click', () => {
-    fairModal.style.display = 'flex';
-});
-closeFairBtn.addEventListener('click', () => {
-    fairModal.style.display = 'none';
-});
+// --- ПЕРЕКЛЮЧАТЕЛИ РЕЖИМОВ ---
+function switchToManual() {
+    if (isGameActive) return;
+    isAutoMode = false;
+    manualControls.style.display = 'flex';
+    autoControls.style.display = 'none';
+    modeManual.classList.add('active');
+    modeAuto.classList.remove('active');
+}
 
-rulesModal.addEventListener('click', (e) => {
-    if (e.target === rulesModal) rulesModal.style.display = 'none';
-});
-fairModal.addEventListener('click', (e) => {
-    if (e.target === fairModal) fairModal.style.display = 'none';
-});
+function switchToAuto() {
+    if (isGameActive) return;
+    isAutoMode = true;
+    manualControls.style.display = 'none';
+    autoControls.style.display = 'flex';
+    modeManual.classList.remove('active');
+    modeAuto.classList.add('active');
+}
+
+modeManual.addEventListener('click', switchToManual);
+modeManual2.addEventListener('click', switchToManual);
+modeAuto.addEventListener('click', switchToAuto);
+modeAuto2.addEventListener('click', switchToAuto);
+
+// --- МОДАЛЬНЫЕ ОКНА ---
+questionBtn.addEventListener('click', () => { rulesModal.style.display = 'flex'; });
+closeRulesBtn.addEventListener('click', () => { rulesModal.style.display = 'none'; });
+shieldBtn.addEventListener('click', () => { fairModal.style.display = 'flex'; });
+closeFairBtn.addEventListener('click', () => { fairModal.style.display = 'none'; });
+
+rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) rulesModal.style.display = 'none'; });
+fairModal.addEventListener('click', (e) => { if (e.target === fairModal) fairModal.style.display = 'none'; });
 
 // Инициализация поля
 function createGrid() {
@@ -84,7 +109,10 @@ function createGrid() {
         cell.classList.add('cell');
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
-        cell.addEventListener('click', () => handleCellClick(cell, i));
+        cell.addEventListener('click', () => {
+            // Клик в ручном режиме
+            if (!isAutoMode) handleCellClick(cell, i);
+        });
         gridEl.appendChild(cell);
     }
 }
@@ -95,7 +123,7 @@ function updateBalance() {
     balanceEl.textContent = currentVal.toLocaleString('ru-RU').replace(',', '.');
 }
 
-// Переключение режимов
+// Переключение демо
 tabMain.addEventListener('click', () => {
     if (isGameActive) return;
     isDemoMode = false;
@@ -127,7 +155,7 @@ function setBet(type) {
     betInput.value = val;
 }
 
-// Изменение количества мин (МИНИМУМ 2, МАКСИМУМ 24)
+// Изменение количества мин
 document.getElementById('minusMine').addEventListener('click', () => {
     if (isGameActive || minesCount <= 2) return; 
     minesCount--;
@@ -144,23 +172,19 @@ document.getElementById('plusMine').addEventListener('click', () => {
     generateMultiplierTrack();
 });
 
-// ГЕНЕРАЦИЯ ЛЕНТЫ (ОБНОВЛЕНО)
+// ГЕНЕРАЦИЯ ЛЕНТЫ
 function generateMultiplierTrack() {
     multiplierTrack.innerHTML = '';
     let currentM = 1.00;
     
     for (let i = 1; i <= totalSafeCells; i++) {
-        // Честная математика: умножаем на вероятность угадать
         let m = 1;
         for (let j = 0; j < i; j++) {
             m *= (GRID_SIZE - j) / (GRID_SIZE - minesCount - j);
         }
-        currentM = m * 0.97; // 3% комиссия
+        currentM = m * 0.97; 
 
-        // Если множитель превысил потолок, прерываем генерацию ленты
-        if (currentM > MAX_MULTIPLIER) {
-            break;
-        }
+        if (currentM > MAX_MULTIPLIER) break;
 
         const card = document.createElement('div');
         card.classList.add('multiplier-card');
@@ -213,11 +237,39 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// НАЖАТИЕ НА КНОПКУ
+// --- АВТО-ЛОГИКА ---
+function autoPlayStep() {
+    if (!isGameActive) {
+        clearInterval(autoInterval);
+        return;
+    }
+
+    if (currentMultiplier >= autoStopMultiplier) {
+        clearInterval(autoInterval);
+        if (!mainBtn.classList.contains('cashout-disabled')) {
+            mainBtn.click();
+        }
+        return;
+    }
+
+    const closedCells = Array.from(document.querySelectorAll('.cell:not(.revealed)'));
+    if (closedCells.length === 0) {
+        clearInterval(autoInterval);
+        return;
+    }
+
+    const randomCell = closedCells[Math.floor(Math.random() * closedCells.length)];
+    const index = parseInt(randomCell.dataset.index);
+    
+    handleCellClick(randomCell, index);
+}
+
+// --- НАЖАТИЕ НА КНОПКУ (СТАРТ / ЗАБРАТЬ) ---
 mainBtn.addEventListener('click', () => {
     if (isAnimating) return;
 
     if (!isGameActive) {
+        // СТАРТ ИГРЫ
         currentBet = parseFloat(betInput.value);
         const currentBal = isDemoMode ? demoBalance : balance;
         
@@ -230,11 +282,21 @@ mainBtn.addEventListener('click', () => {
             return;
         }
 
-        if (isDemoMode) {
-            demoBalance -= currentBet;
+        if (isAutoMode) {
+            minesCount = parseInt(document.getElementById('autoMinesInput').value);
+            autoStopMultiplier = parseFloat(document.getElementById('autoStopInput').value);
+            
+            if (minesCount < 2 || minesCount > 24) { alert("Мины: от 2 до 24"); return; }
+            if (autoStopMultiplier < 1.01) { alert("Коэффициент должен быть > 1.01"); return; }
+            
+            minesCountEl.textContent = minesCount;
+            totalSafeCells = GRID_SIZE - minesCount;
         } else {
-            balance -= currentBet;
+            minesCount = parseInt(minesCountEl.textContent);
+            totalSafeCells = GRID_SIZE - minesCount;
         }
+
+        if (isDemoMode) { demoBalance -= currentBet; } else { balance -= currentBet; }
         updateBalance();
         
         createGrid();
@@ -247,9 +309,7 @@ mainBtn.addEventListener('click', () => {
         minesLocations = [];
         while (minesLocations.length < minesCount) {
             const rand = Math.floor(Math.random() * GRID_SIZE);
-            if (!minesLocations.includes(rand)) {
-                minesLocations.push(rand);
-            }
+            if (!minesLocations.includes(rand)) { minesLocations.push(rand); }
         }
 
         mainBtn.classList.remove('cashout-active');
@@ -257,19 +317,24 @@ mainBtn.addEventListener('click', () => {
         mainBtn.textContent = `Забрать ${currentBet.toFixed(2)}`; 
         
         multiplierTrack.scrollLeft = 0;
+
+        if (isAutoMode) {
+            autoInterval = setInterval(autoPlayStep, 300);
+        }
     } 
     else {
+        // ЗАБРАТЬ ВЫИГРЫШ
         if (mainBtn.classList.contains('cashout-disabled')) return;
+        
+        if (isAutoMode) {
+            clearInterval(autoInterval);
+            autoInterval = null;
+        }
 
         isAnimating = true;
 
         const winAmount = currentBet * currentMultiplier;
-        
-        if (isDemoMode) {
-            demoBalance += winAmount;
-        } else {
-            balance += winAmount;
-        }
+        if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
         
         isGameActive = false;
@@ -317,7 +382,6 @@ function handleCellClick(cell, index) {
                 }
                 attempts++;
             }
-            
             if (newMineIndex !== -1) {
                 const oldIndex = minesLocations.indexOf(index);
                 minesLocations[oldIndex] = newMineIndex;
@@ -338,12 +402,10 @@ function handleCellClick(cell, index) {
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
-            // Берем актуальный множитель из карточки
             const activeCard = multiplierTrack.querySelector(`.multiplier-card[data-step="${safeCellsRevealed}"]`);
             if (activeCard) {
                 currentMultiplier = parseFloat(activeCard.querySelector('.mult-value').textContent.replace('x', ''));
             } else {
-                // Если лента закончилась (достигнут потолок), ставим максимальный множитель
                 currentMultiplier = MAX_MULTIPLIER;
             }
             
@@ -366,6 +428,11 @@ function handleCellClick(cell, index) {
 function gameOver(isWin) {
     if (isAnimating) return;
     isAnimating = true;
+    
+    if (isAutoMode && autoInterval) {
+        clearInterval(autoInterval);
+        autoInterval = null;
+    }
 
     isGameActive = false;
     mainBtn.classList.remove('cashout-active');
@@ -391,11 +458,7 @@ function gameOver(isWin) {
 
     if (isWin) {
         const winAmount = currentBet * currentMultiplier;
-        if (isDemoMode) {
-            demoBalance += winAmount;
-        } else {
-            balance += winAmount;
-        }
+        if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
     }
     
