@@ -25,9 +25,9 @@ const mainBtn = document.getElementById('mainBtn');
 const multiplierTrack = document.getElementById('multiplierTrack');
 
 // Иконки (HTML-теги с картинками)
-// Учитываем, что GitHub добавил .jpg к именам файлов
-const GEM_IMG = `<img src="star.png.jpg" class="game-icon" alt="star">`;
-const MINE_IMG = `<img src="bomb.png.jpg" class="game-icon" alt="bomb">`;
+// ВНИМАНИЕ: Пути к файлам должны точно совпадать с названиями на GitHub
+const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
+const MINE_IMG = `<img src="IMG_0803-edited-free-carve.photos.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
 // Инициализация поля
