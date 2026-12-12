@@ -19,7 +19,6 @@ let isAnimating = false;
 // ДЕМО РЕЖИМ
 let isDemoMode = false;
 let demoBalance = 10000;
-let currentGameMinesCount = 3; // Реальное количество мин для генерации
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -121,7 +120,7 @@ function generateMultiplierTrack() {
     for (let i = 1; i <= totalSafeCells; i++) {
         let m = 1;
         for (let j = 0; j < i; j++) {
-            m *= (GRID_SIZE - j) / (GRID_SIZE - currentGameMinesCount - j); // Для ленты используем текущее кол-во мин
+            m *= (GRID_SIZE - j) / (GRID_SIZE - minesCount - j);
         }
         currentM = (m * 0.97).toFixed(2);
 
@@ -189,7 +188,6 @@ mainBtn.addEventListener('click', () => {
             return;
         }
 
-        // Списание
         if (isDemoMode) {
             demoBalance -= currentBet;
         } else {
@@ -202,17 +200,11 @@ mainBtn.addEventListener('click', () => {
         safeCellsRevealed = 0;
         currentMultiplier = 1.00;
         
-        // ЛОГИКА ДЕМО: шанс выиграть в 2 раза больше (уменьшаем реальное кол-во мин)
-        if (isDemoMode) {
-            currentGameMinesCount = Math.max(1, Math.floor(minesCount / 2)); 
-        } else {
-            currentGameMinesCount = minesCount;
-        }
-
         generateMultiplierTrack();
         
+        // Генерируем мины как обычно
         minesLocations = [];
-        while (minesLocations.length < currentGameMinesCount) {
+        while (minesLocations.length < minesCount) {
             const rand = Math.floor(Math.random() * GRID_SIZE);
             if (!minesLocations.includes(rand)) {
                 minesLocations.push(rand);
@@ -243,6 +235,7 @@ mainBtn.addEventListener('click', () => {
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
 
+        // Открываем оставшиеся мины (те, что реально остались на поле)
         let delay = 0;
         document.querySelectorAll('.cell').forEach((cell, index) => {
             if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
@@ -271,6 +264,31 @@ mainBtn.addEventListener('click', () => {
 function handleCellClick(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
+    // --- ЛОГИКА ДЕМО: ПОДКРУТКА ШАНСА ---
+    if (isDemoMode && minesLocations.includes(index)) {
+        // Если игрок нажал на мину в демо-режиме, мы с шансом 70% переносим мину в другую ячейку
+        if (Math.random() < 0.70) { 
+            let newMineIndex = -1;
+            let attempts = 0;
+            while (attempts < 100) {
+                const rand = Math.floor(Math.random() * GRID_SIZE);
+                const cellToCheck = document.querySelector(`.cell[data-index="${rand}"]`);
+                // Ячейка не должна быть уже открыта и не должна содержать мину
+                if (!minesLocations.includes(rand) && !cellToCheck.classList.contains('revealed')) {
+                    newMineIndex = rand;
+                    break;
+                }
+                attempts++;
+            }
+            
+            if (newMineIndex !== -1) {
+                const oldIndex = minesLocations.indexOf(index);
+                minesLocations[oldIndex] = newMineIndex;
+            }
+        }
+    }
+    // ------------------------------------
+
     cell.classList.add('revealed', 'disabled');
     const content = cell.querySelector('.content');
 
@@ -298,7 +316,7 @@ function handleCellClick(cell, index) {
             updateMainButtonText();
         }
 
-        if (safeCellsRevealed === (GRID_SIZE - currentGameMinesCount)) {
+        if (safeCellsRevealed === totalSafeCells) {
             gameOver(true);
         }
     }
