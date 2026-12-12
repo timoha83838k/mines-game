@@ -202,7 +202,6 @@ mainBtn.addEventListener('click', () => {
         
         generateMultiplierTrack();
         
-        // Генерируем мины как обычно
         minesLocations = [];
         while (minesLocations.length < minesCount) {
             const rand = Math.floor(Math.random() * GRID_SIZE);
@@ -235,7 +234,6 @@ mainBtn.addEventListener('click', () => {
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
 
-        // Открываем оставшиеся мины (те, что реально остались на поле)
         let delay = 0;
         document.querySelectorAll('.cell').forEach((cell, index) => {
             if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
@@ -264,16 +262,15 @@ mainBtn.addEventListener('click', () => {
 function handleCellClick(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
-    // --- ЛОГИКА ДЕМО: ПОДКРУТКА ШАНСА ---
+    // --- ЛОГИКА ДЕМО: 50/50 ШАНС ---
     if (isDemoMode && minesLocations.includes(index)) {
-        // Если игрок нажал на мину в демо-режиме, мы с шансом 70% переносим мину в другую ячейку
-        if (Math.random() < 0.70) { 
+        // В демо-режиме с шансом 50% мы переносим мину
+        if (Math.random() < 0.50) { 
             let newMineIndex = -1;
             let attempts = 0;
             while (attempts < 100) {
                 const rand = Math.floor(Math.random() * GRID_SIZE);
                 const cellToCheck = document.querySelector(`.cell[data-index="${rand}"]`);
-                // Ячейка не должна быть уже открыта и не должна содержать мину
                 if (!minesLocations.includes(rand) && !cellToCheck.classList.contains('revealed')) {
                     newMineIndex = rand;
                     break;
