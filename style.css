@@ -247,38 +247,50 @@ body {
     transition: all 0.15s;
     position: relative;
     border: 1px solid rgba(255,255,255,0.02);
+    overflow: hidden; /* Чтобы эмодзи не вылезало */
+}
+
+/* Анимация исчезновения квадратика */
+@keyframes fadeOutBg {
+    0% { background-color: var(--cell-bg); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4); }
+    100% { background-color: transparent; box-shadow: none; border: none; }
 }
 
 .cell.revealed {
-    background: rgba(0, 229, 255, 0.05);
-    box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.2), 0 0 8px var(--glass-border);
-    border: 1px solid rgba(0, 229, 255, 0.4);
+    animation: fadeOutBg 0.2s ease-out forwards;
     cursor: default;
 }
 
-.cell.mine {
-    background: radial-gradient(circle at 30% 30%, #ff6b81, var(--red-mine), #8b1c2e);
-    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.5), 0 0 15px rgba(255, 59, 92, 0.5);
-    border: none;
+.cell.revealed .content {
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-.cell svg {
-    width: 60%;
-    height: 60%;
-    filter: drop-shadow(0 0 5px currentColor);
+/* Сами иконки (бомбы и звезды) */
+.cell .content {
+    font-size: 24px;
+    line-height: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
 }
 
-.cell .gem-icon { color: var(--neon-cyan); }
-.cell .mine-icon { color: white; }
-
-/* Анимация появления в конце игры */
-.cell.reveal-anim {
-    animation: popIn 0.3s ease-out forwards;
-}
-
+/* Анимация появления контента */
 @keyframes popIn {
-    0% { transform: scale(0.8); opacity: 0; }
+    0% { transform: scale(0); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
+}
+
+/* Фон для выигрышной/проигрышной клетки (когда открыта) */
+.cell.revealed.gem-bg {
+    background: rgba(0, 229, 255, 0.05); /* Легкий фон для звезды */
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.1);
+}
+.cell.revealed.mine-bg {
+    background: radial-gradient(circle at 30% 30%, rgba(255, 107, 129, 0.2), rgba(139, 28, 46, 0.2));
+    border: 1px solid rgba(255, 59, 92, 0.3);
+    box-shadow: inset 0 0 10px rgba(255, 59, 92, 0.1);
 }
 
 /* --- Панель управления --- */
@@ -424,7 +436,6 @@ body {
     box-shadow: none;
 }
 
-/* Стили для режима "Забрать" (золотая) */
 .btn-main.cashout-active {
     background: linear-gradient(135deg, #FFD54A, #fca311);
     color: #000;
@@ -432,7 +443,6 @@ body {
     text-transform: none;
 }
 
-/* Стили для режима "Забрать" (серая/неактивная) */
 .btn-main.cashout-disabled {
     background: #112a4a;
     color: var(--text-muted);
