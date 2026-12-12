@@ -9,8 +9,10 @@
     --red-mine: #FF3B5C;
     --text-main: #B8D8FF;
     --text-muted: #5b7a9e;
-    --cell-bg: #06152A; 
-    --cell-hover: #0d2c58;
+    
+    /* ВОЗВРАЩАЕМ СВЕТЛЫЙ ФОН ДЛЯ КЛЕТОК */
+    --cell-bg: #112a4a; 
+    --cell-hover: #1a3d6b;
     --glass-border: rgba(0, 229, 255, 0.2);
 }
 
@@ -246,15 +248,20 @@ body {
     box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.05);
     transition: all 0.15s;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.02);
     overflow: hidden;
 }
 
+/* При открытии клетка становится полностью прозрачной */
 .cell.revealed {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
     cursor: default;
+}
+
+.cell.revealed .content {
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 /* Сами иконки (картинки) */
@@ -272,20 +279,16 @@ body {
     100% { transform: scale(1); opacity: 1; }
 }
 
-.cell.revealed .content {
-    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
 /* Стили для картинок (звезд и бомб) */
 .game-icon {
-    width: 100%;
-    height: 100%;
-    object-fit: contain; /* Сохраняет пропорции картинки, не обрезая края */
+    width: 90%; /* Чуть уменьшили, чтобы картинки не прилипали к краям */
+    height: 90%;
+    object-fit: contain; 
     border-radius: 8px;
     pointer-events: none;
 }
 
-/* МАГИЯ ДЛЯ БОМБЫ: Убирает темный фон у картинки, оставляя только объект */
+/* МАГИЯ ДЛЯ БОМБЫ: Убирает темный фон, если он остался на картинке */
 img[alt="bomb"] {
     mix-blend-mode: screen; 
 }
