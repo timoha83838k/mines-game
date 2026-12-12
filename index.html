@@ -34,13 +34,10 @@
         <svg class="info-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
         
         <div class="multiplier-track-wrapper">
-            <div class="multiplier-track" id="multiplierTrack">
-                <!-- Карточки будут генерироваться в JS -->
-            </div>
+            <div class="multiplier-track" id="multiplierTrack"></div>
         </div>
         
         <svg class="info-icon" id="shieldBtn" viewBox="0 0 24 24" style="cursor: pointer;"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-        
         <svg class="info-icon" id="questionBtn" viewBox="0 0 24 24" style="cursor: pointer;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
     </div>
 
@@ -66,7 +63,8 @@
             </div>
         </div>
 
-        <div class="mines-row">
+        <!-- Ручной режим -->
+        <div class="mines-row" id="manualControls">
             <div class="mines-control">
                 <button class="mines-btn" id="minusMine">−</button>
                 <span style="font-size: 20px;">💣</span>
@@ -74,8 +72,24 @@
                 <button class="mines-btn" id="plusMine">+</button>
             </div>
             <div class="tabs" style="margin-bottom: 0; width: 130px;">
-                <div class="tab active" style="font-size: 12px;">Ручная</div>
-                <div class="tab" style="font-size: 12px;">Авто</div>
+                <div class="tab active" id="modeManual" style="font-size: 12px;">Ручная</div>
+                <div class="tab" id="modeAuto" style="font-size: 12px;">Авто</div>
+            </div>
+        </div>
+
+        <!-- Авто режим -->
+        <div class="auto-row" id="autoControls" style="display: none;">
+            <div class="input-group" style="flex: 1;">
+                <span style="margin-right: 6px; color: var(--gold);">💣</span>
+                <input type="number" id="autoMinesInput" value="3" min="2" max="24">
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <span style="margin-right: 6px; color: var(--neon-cyan);">📈</span>
+                <input type="number" id="autoStopInput" value="1.50" step="0.1" min="1.01">
+            </div>
+            <div class="tabs" style="margin-bottom: 0; width: 130px;">
+                <div class="tab" id="modeManual2" style="font-size: 12px;">Ручная</div>
+                <div class="tab active" id="modeAuto2" style="font-size: 12px;">Авто</div>
             </div>
         </div>
 
@@ -104,12 +118,10 @@
     <div class="modal-content">
         <h2>Честная игра</h2>
         <div class="modal-text">
-            <!-- НОВЫЙ ТЕКСТ (БЕЗ ЧИТОВ И УЯЗВИМОСТЕЙ) -->
             <p style="color: var(--gold); font-weight: bold; margin-bottom: 12px;">
                 Внимание: администрация оставляет за собой право отказать в выплате выигрыша в случае выявления подозрительной активности или нарушения правил игры.
             </p>
             <hr style="border-color: rgba(255,255,255,0.1); margin: 10px 0;">
-            
             <p>Наша игра использует <b>криптографически стойкий генератор случайных чисел</b> (CSPRNG).</p>
             <p>Расположение мин и звезд генерируется абсолютно случайно в начале каждого раунда и не может быть предсказано.</p>
             <p>Мы гарантируем честность выплат и прозрачность математики.</p>
