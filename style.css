@@ -217,71 +217,20 @@ body {
 .multiplier-card .mult-value { font-size: 13px; font-weight: 800; color: var(--text-main); }
 .multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
-/* --- Игровое поле и Баннер --- */
-.game-area {
-    position: relative; /* Чтобы баннер позиционировался относительно поля */
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    max-height: 55vh;
-    align-items: center;
-    justify-content: center;
-}
-
+/* --- Игровое поле --- */
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px; 
     padding: 0 5px;
+    flex: 1; 
+    min-height: 0; 
     width: 100%;
     max-width: 400px;
+    max-height: 55vh; 
     aspect-ratio: 1 / 1; 
     margin: 0 auto;
-}
-
-/* Всплывающий баннер результата */
-.result-toast {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.8);
-    background: rgba(10, 43, 86, 0.95);
-    backdrop-filter: blur(5px);
-    border-radius: 12px;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 800;
-    font-size: 16px;
-    color: white;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    z-index: 50;
-    border: 2px solid transparent;
-}
-
-.result-toast.show {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-}
-
-.result-toast.win {
-    border-color: var(--gold);
-    box-shadow: 0 0 20px rgba(255, 213, 74, 0.3), 0 10px 30px rgba(0,0,0,0.5);
-    color: var(--gold);
-}
-
-.result-toast.lose {
-    border-color: var(--red-mine);
-    box-shadow: 0 0 20px rgba(255, 59, 92, 0.3), 0 10px 30px rgba(0,0,0,0.5);
-    color: var(--red-mine);
-}
-
-.result-toast svg {
-    fill: currentColor;
+    align-self: center; 
 }
 
 .cell {
