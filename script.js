@@ -14,7 +14,7 @@ let safeCellsRevealed = 0;
 let totalSafeCells = GRID_SIZE - minesCount;
 let minesLocations = [];
 let currentMultiplier = 1.00;
-let isAnimating = false; // Флаг для блокировки кликов во время анимации
+let isAnimating = false;
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -24,9 +24,9 @@ const minesCountEl = document.getElementById('minesCount');
 const mainBtn = document.getElementById('mainBtn');
 const multiplierTrack = document.getElementById('multiplierTrack');
 
-// SVG иконки
-const GEM_SVG = `<svg class="gem-icon" viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2zm0 3.5L18.5 12 12 18.5 5.5 12 12 5.5z"/></svg>`;
-const MINE_SVG = `<svg class="mine-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`;
+// Иконки (эмодзи)
+const GEM_EMOJI = '⭐';
+const MINE_EMOJI = '💣';
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
 // Инициализация поля
@@ -36,6 +36,8 @@ function createGrid() {
         const cell = document.createElement('div');
         cell.classList.add('cell');
         cell.dataset.index = i;
+        // Внутри клетки создаем контейнер для контента
+        cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => handleCellClick(cell, i));
         gridEl.appendChild(cell);
     }
@@ -136,10 +138,8 @@ function updateMainButtonText() {
 
 // НАЖАТИЕ НА ЕДИНСТВЕННУЮ КНОПКУ (Старт / Забрать)
 mainBtn.addEventListener('click', () => {
-    // ЗАЩИТА ОТ КЛИКОВ ВО ВРЕМЯ АНИМАЦИИ
     if (isAnimating) return;
 
-    // ЕСЛИ ИГРА НЕ АКТИВНА - ЗАПУСКАЕМ
     if (!isGameActive) {
         currentBet = parseFloat(betInput.value);
         
@@ -170,37 +170,31 @@ mainBtn.addEventListener('click', () => {
             }
         }
 
-        // Меняем кнопку на СЕРУЮ с актуальной суммой (ставка * 1.00)
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
         updateMainButtonText(); 
         
         multiplierTrack.scrollLeft = 0;
     } 
-    // ЕСЛИ ИГРА АКТИВНА - ПРОБУЕМ ЗАБРАТЬ
     else {
-        // Если кнопка серая (сделан 0 ходов), клик игнорируется
         if (mainBtn.classList.contains('cashout-disabled')) return;
 
-        // Включаем блокировку кликов
         isAnimating = true;
 
-        // Забираем выигрыш
         const winAmount = currentBet * currentMultiplier;
         balance += winAmount;
         updateBalance();
         
         isGameActive = false;
         mainBtn.classList.remove('cashout-active');
-        mainBtn.classList.add('cashout-disabled'); // Блокируем визуально
+        mainBtn.classList.add('cashout-disabled');
 
-        // Анимация раскрытия поля
         let delay = 0;
         document.querySelectorAll('.cell').forEach((cell, index) => {
             if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
                 setTimeout(() => {
-                    cell.classList.add('revealed', 'mine', 'reveal-anim');
-                    cell.innerHTML = MINE_SVG;
+                    cell.classList.add('revealed', 'mine-bg');
+                    cell.querySelector('.content').textContent = MINE_EMOJI;
                     cell.style.opacity = '0.5';
                     cell.classList.add('disabled');
                 }, delay);
@@ -210,12 +204,11 @@ mainBtn.addEventListener('click', () => {
             }
         });
         
-        // Возвращаем кнопку "Начать игру" через секунду и снимаем блокировку
         setTimeout(() => {
             mainBtn.textContent = `Начать игру`;
             mainBtn.classList.remove('cashout-active', 'cashout-disabled');
             multiplierTrack.scrollLeft = 0;
-            isAnimating = false; // Снимаем блокировку
+            isAnimating = false;
         }, 1500);
     }
 });
@@ -225,13 +218,15 @@ function handleCellClick(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
     cell.classList.add('revealed', 'disabled');
+    const content = cell.querySelector('.content');
 
     if (minesLocations.includes(index)) {
-        cell.classList.add('mine');
-        cell.innerHTML = MINE_SVG;
+        cell.classList.add('mine-bg');
+        content.textContent = MINE_EMOJI;
         gameOver(false);
     } else {
-        cell.innerHTML = GEM_SVG;
+        cell.classList.add('gem-bg');
+        content.textContent = GEM_EMOJI;
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
@@ -242,7 +237,6 @@ function handleCellClick(cell, index) {
             
             updateTrackHighlight();
             
-            // АКТИВИРУЕМ КНОПКУ (делаем золотой) И ОБНОВЛЯЕМ СУММУ НА НЕЙ
             if (mainBtn.classList.contains('cashout-disabled')) {
                 mainBtn.classList.remove('cashout-disabled');
                 mainBtn.classList.add('cashout-active');
@@ -256,10 +250,10 @@ function handleCellClick(cell, index) {
     }
 }
 
-// Завершение игры (Анимация раскрытия)
+// Завершение игры
 function gameOver(isWin) {
     if (isAnimating) return;
-    isAnimating = true; // Блокируем клики
+    isAnimating = true;
 
     isGameActive = false;
     mainBtn.classList.remove('cashout-active');
@@ -269,12 +263,13 @@ function gameOver(isWin) {
     document.querySelectorAll('.cell').forEach((cell, index) => {
         if (!cell.classList.contains('revealed')) {
             setTimeout(() => {
+                const content = cell.querySelector('.content');
                 if (minesLocations.includes(index)) {
-                    cell.classList.add('revealed', 'mine', 'reveal-anim');
-                    cell.innerHTML = MINE_SVG;
+                    cell.classList.add('revealed', 'mine-bg');
+                    content.textContent = MINE_EMOJI;
                 } else {
-                    cell.classList.add('revealed', 'reveal-anim');
-                    cell.innerHTML = GEM_SVG;
+                    cell.classList.add('revealed', 'gem-bg');
+                    content.textContent = GEM_EMOJI;
                 }
                 cell.classList.add('disabled');
             }, delay);
@@ -294,7 +289,7 @@ function gameOver(isWin) {
         mainBtn.textContent = `Начать игру`;
         mainBtn.classList.remove('cashout-active', 'cashout-disabled');
         multiplierTrack.scrollLeft = 0;
-        isAnimating = false; // Снимаем блокировку
+        isAnimating = false;
     }, 1500);
 }
 
