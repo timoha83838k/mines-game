@@ -58,14 +58,18 @@ body {
     padding: 0 5px;
     flex-shrink: 0;
     height: 56px; 
+    /* Добавили небольшой отступ между элементами */
+    gap: 4px; 
 }
 
+/* УМЕНЬШИЛИ ЖЕСТКУЮ ШИРИНУ, ЧТОБЫ ОСВОБОДИТЬ МЕСТО */
 .logo-container {
-    width: 170px; 
+    width: 130px; /* Было 170px */
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    flex-shrink: 0;
 }
 
 .game-logo {
@@ -79,19 +83,20 @@ body {
     position: relative;
     display: flex;
     justify-content: center;
+    flex-shrink: 0; /* Запрещаем сжиматься */
 }
 
 .balance-pill {
     background: var(--panel-gloss);
     border: 1px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.3);
-    padding: 6px 14px; 
+    padding: 6px 12px; /* Чуть уменьшили паддинги, чтобы влезло */
     border-radius: 20px;
     display: flex;
     align-items: center;
     gap: 6px;
     font-weight: 700;
-    font-size: 15px; 
+    font-size: 14px; /* Слегка уменьшили шрифт */
 }
 
 .balance-pill svg {
@@ -120,17 +125,18 @@ body {
     box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
     color: white;
     border: none;
-    padding: 8px 16px; 
+    padding: 8px 12px; /* Чуть уменьшили паддинги */
     border-radius: 20px;
     font-weight: 700;
     font-size: 13px; 
     cursor: pointer;
     transition: 0.2s;
+    flex-shrink: 0; /* Запрещаем сжиматься */
 }
 
 .avatar {
-    width: 40px; 
-    height: 40px;
+    width: 38px; 
+    height: 38px;
     border-radius: 50%;
     background: var(--panel-bg);
     border: 2px solid rgba(255,255,255,0.1);
@@ -140,6 +146,7 @@ body {
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0,0,0,0.5);
     cursor: pointer;
+    flex-shrink: 0; /* Запрещаем сжиматься */
 }
 
 .avatar svg {
