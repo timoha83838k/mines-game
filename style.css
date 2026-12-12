@@ -97,11 +97,7 @@ body {
     font-size: 14px; 
 }
 
-.balance-pill svg {
-    width: 16px; 
-    height: 16px;
-    fill: var(--gold);
-}
+.balance-pill svg { width: 16px; height: 16px; fill: var(--gold); }
 
 .demo-badge {
     position: absolute;
@@ -147,12 +143,7 @@ body {
     flex-shrink: 0; 
 }
 
-.avatar svg {
-    width: 22px; 
-    height: 22px;
-    fill: var(--text-muted);
-    margin-top: 4px;
-}
+.avatar svg { width: 22px; height: 22px; fill: var(--text-muted); margin-top: 4px; }
 
 /* --- Инфо-панель и Лента --- */
 .info-bar {
@@ -210,16 +201,8 @@ body {
     transition: 0.3s;
 }
 
-.multiplier-card.passed {
-    border-color: rgba(0, 229, 255, 0.5); 
-    box-shadow: inset 0 0 8px rgba(0, 229, 255, 0.15);
-}
-
-.multiplier-card.active {
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
-    background: rgba(0, 229, 255, 0.1);
-}
+.multiplier-card.passed { border-color: rgba(0, 229, 255, 0.5); box-shadow: inset 0 0 8px rgba(0, 229, 255, 0.15); }
+.multiplier-card.active { border-color: var(--neon-cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.5); background: rgba(0, 229, 255, 0.1); }
 
 .multiplier-card .stars-count {
     display: flex;
@@ -265,39 +248,16 @@ body {
     overflow: hidden;
 }
 
-.cell.revealed {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    cursor: default;
-}
-
-.cell.revealed .content {
-    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-.cell .content {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 2;
-}
+.cell.revealed { background: transparent; border-color: transparent; box-shadow: none; cursor: default; }
+.cell.revealed .content { animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.cell .content { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; z-index: 2; }
 
 @keyframes popIn {
     0% { transform: scale(0.5); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
 }
 
-.game-icon {
-    width: 90%; 
-    height: 90%;
-    object-fit: contain; 
-    border-radius: 8px;
-    pointer-events: none;
-}
-
+.game-icon { width: 90%; height: 90%; object-fit: contain; border-radius: 8px; pointer-events: none; }
 img[alt="bomb"] { mix-blend-mode: screen; }
 
 /* --- Панель управления --- */
@@ -333,11 +293,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     transition: 0.2s;
 }
 
-.tab.active {
-    background: var(--cell-bg);
-    color: var(--text-main);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
+.tab.active { background: var(--cell-bg); color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
 .bet-row {
     display: flex;
@@ -411,12 +367,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     align-items: center;
 }
 
-.mines-count {
-    font-weight: 700;
-    font-size: 15px; 
-    min-width: 18px;
-    text-align: center;
-}
+.mines-count { font-weight: 700; font-size: 15px; min-width: 18px; text-align: center; }
 
 .action-btn {
     width: 100%;
@@ -430,35 +381,11 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     text-transform: uppercase;
 }
 
-.btn-main {
-    background: linear-gradient(135deg, #7c3aed, #6c5ce7);
-    color: white;
-    box-shadow: 0 3px 0 #4a3e9e;
-}
-
-.btn-main:active {
-    transform: translateY(3px);
-    box-shadow: none;
-}
-
-.btn-main.cashout-active {
-    background: linear-gradient(135deg, #FFD54A, #fca311);
-    color: #000;
-    box-shadow: 0 3px 0 #cca03f;
-    text-transform: none;
-}
-
-.btn-main.cashout-disabled {
-    background: #112a4a;
-    color: var(--text-muted);
-    box-shadow: 0 3px 0 #0a1b32;
-    cursor: not-allowed;
-    text-transform: none;
-}
-.btn-main.cashout-disabled:active {
-    transform: none;
-    box-shadow: 0 3px 0 #0a1b32;
-}
+.btn-main { background: linear-gradient(135deg, #7c3aed, #6c5ce7); color: white; box-shadow: 0 3px 0 #4a3e9e; }
+.btn-main:active { transform: translateY(3px); box-shadow: none; }
+.btn-main.cashout-active { background: linear-gradient(135deg, #FFD54A, #fca311); color: #000; box-shadow: 0 3px 0 #cca03f; text-transform: none; }
+.btn-main.cashout-disabled { background: #112a4a; color: var(--text-muted); box-shadow: 0 3px 0 #0a1b32; cursor: not-allowed; text-transform: none; }
+.btn-main.cashout-disabled:active { transform: none; box-shadow: 0 3px 0 #0a1b32; }
 
 /* --- МОДАЛЬНЫЕ ОКНА --- */
 .modal-overlay {
