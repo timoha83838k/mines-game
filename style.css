@@ -59,23 +59,12 @@ body {
     flex-shrink: 0;
 }
 
-.logo-area {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 24px;
-    font-weight: 800;
-    background: linear-gradient(90deg, #a855f7, #6c5ce7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 20px rgba(108, 92, 231, 0.5);
-}
-
-.logo-star {
-    width: 20px; 
-    height: 20px;
-    fill: var(--gold);
-    filter: drop-shadow(0 0 5px rgba(255, 213, 74, 0.6));
+/* Стили для картинки логотипа */
+.game-logo {
+    height: 32px; /* Подгоняем высоту под панель */
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(108, 92, 231, 0.3)); /* Легкое свечение */
 }
 
 /* Обертка для баланса и плашки ДЕМО */
@@ -105,7 +94,6 @@ body {
     fill: var(--gold);
 }
 
-/* Плашка ДЕМО (накладывается поверх, не сдвигает верстку) */
 .demo-badge {
     position: absolute;
     bottom: -10px;
@@ -116,7 +104,7 @@ body {
     padding: 1px 6px;
     border-radius: 4px;
     letter-spacing: 0.5px;
-    display: none; /* По умолчанию скрыта */
+    display: none;
     box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
     z-index: 10;
 }
