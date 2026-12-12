@@ -24,9 +24,10 @@ const minesCountEl = document.getElementById('minesCount');
 const mainBtn = document.getElementById('mainBtn');
 const multiplierTrack = document.getElementById('multiplierTrack');
 
-// Иконки (эмодзи)
-const GEM_EMOJI = '⭐';
-const MINE_EMOJI = '💣';
+// Иконки (HTML-теги с картинками)
+// Учитываем, что GitHub добавил .jpg к именам файлов
+const GEM_IMG = `<img src="star.png.jpg" class="game-icon" alt="star">`;
+const MINE_IMG = `<img src="bomb.png.jpg" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
 // Инициализация поля
@@ -36,7 +37,6 @@ function createGrid() {
         const cell = document.createElement('div');
         cell.classList.add('cell');
         cell.dataset.index = i;
-        // Внутри клетки создаем контейнер для контента
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => handleCellClick(cell, i));
         gridEl.appendChild(cell);
@@ -194,7 +194,7 @@ mainBtn.addEventListener('click', () => {
             if (minesLocations.includes(index) && !cell.classList.contains('revealed')) {
                 setTimeout(() => {
                     cell.classList.add('revealed', 'mine-bg');
-                    cell.querySelector('.content').textContent = MINE_EMOJI;
+                    cell.querySelector('.content').innerHTML = MINE_IMG;
                     cell.style.opacity = '0.5';
                     cell.classList.add('disabled');
                 }, delay);
@@ -222,11 +222,11 @@ function handleCellClick(cell, index) {
 
     if (minesLocations.includes(index)) {
         cell.classList.add('mine-bg');
-        content.textContent = MINE_EMOJI;
+        content.innerHTML = MINE_IMG;
         gameOver(false);
     } else {
         cell.classList.add('gem-bg');
-        content.textContent = GEM_EMOJI;
+        content.innerHTML = GEM_IMG;
         safeCellsRevealed++;
         
         if (safeCellsRevealed > 0) {
@@ -266,10 +266,10 @@ function gameOver(isWin) {
                 const content = cell.querySelector('.content');
                 if (minesLocations.includes(index)) {
                     cell.classList.add('revealed', 'mine-bg');
-                    content.textContent = MINE_EMOJI;
+                    content.innerHTML = MINE_IMG;
                 } else {
                     cell.classList.add('revealed', 'gem-bg');
-                    content.textContent = GEM_EMOJI;
+                    content.innerHTML = GEM_IMG;
                 }
                 cell.classList.add('disabled');
             }, delay);
