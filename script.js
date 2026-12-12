@@ -23,7 +23,7 @@ let demoBalance = 10000;
 
 // АВТО РЕЖИМ
 let isAutoMode = false;
-let autoStopStars = 3; // Сколько звезд открыть
+let autoStopStars = 3; 
 let autoInterval = null;
 
 // DOM элементы
@@ -36,6 +36,11 @@ const multiplierTrack = document.getElementById('multiplierTrack');
 const demoBadge = document.getElementById('demoBadge');
 const tabMain = document.getElementById('tabMain');
 const tabDemo = document.getElementById('tabDemo');
+
+// Баннер
+const resultToast = document.getElementById('resultToast');
+const toastIcon = document.getElementById('toastIcon');
+const toastText = document.getElementById('toastText');
 
 // Переключатели Ручная/Авто
 const manualControls = document.getElementById('manualControls');
@@ -58,6 +63,10 @@ const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon"
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
+// Иконки для баннера
+const CHECK_ICON = `<path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>`;
+const CROSS_ICON = `<path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>`;
+
 // Предзагрузка картинок
 function preloadImages() {
     const imagesToLoad = ['IMG_0802-no-bg-HD-carve.photos.png', 'IMG_0808.png', 'IMG_0818.png'];
@@ -67,6 +76,33 @@ function preloadImages() {
     });
 }
 preloadImages();
+
+// --- ФУНКЦИЯ ПОКАЗА БАННЕРА ---
+function showResultToast(isWin, amount) {
+    resultToast.classList.remove('win', 'lose', 'show');
+    
+    if (isWin) {
+        toastIcon.innerHTML = CHECK_ICON;
+        toastIcon.style.fill = 'var(--gold)';
+        toastText.textContent = `Выигрыш +${amount.toFixed(2)} ⭐`;
+        resultToast.classList.add('win');
+    } else {
+        toastIcon.innerHTML = CROSS_ICON;
+        toastIcon.style.fill = 'var(--red-mine)';
+        toastText.textContent = `Проигрыш -${amount.toFixed(2)} ⭐`;
+        resultToast.classList.add('lose');
+    }
+
+    // Небольшая задержка, чтобы анимация сработала
+    setTimeout(() => {
+        resultToast.classList.add('show');
+    }, 10);
+
+    // Скрываем через 1.5 секунды
+    setTimeout(() => {
+        resultToast.classList.remove('show');
+    }, 1500);
+}
 
 // --- ПЕРЕКЛЮЧАТЕЛИ РЕЖИМОВ ---
 function switchToManual() {
@@ -110,7 +146,6 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
-            // Клик работает только в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -237,17 +272,15 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// --- АВТО-ЛОГИКА (ИСПРАВЛЕНО) ---
+// --- АВТО-ЛОГИКА ---
 function autoPlayStep() {
     if (!isGameActive) {
         clearInterval(autoInterval);
         return;
     }
 
-    // Если открыто нужное количество звезд - останавливаемся
     if (safeCellsRevealed >= autoStopStars) {
         clearInterval(autoInterval);
-        // Эмулируем нажатие кнопки "Забрать"
         if (!mainBtn.classList.contains('cashout-disabled')) {
             mainBtn.click();
         }
@@ -263,7 +296,6 @@ function autoPlayStep() {
     const randomCell = closedCells[Math.floor(Math.random() * closedCells.length)];
     const index = parseInt(randomCell.dataset.index);
     
-    // Вызываем логику открытия напрямую
     openCell(randomCell, index);
 }
 
@@ -309,16 +341,13 @@ mainBtn.addEventListener('click', () => {
         
         generateMultiplierTrack();
         
-        // ========================================================
-        // АЛГОРИТМ ФИШЕРА-ЙЕТСА (РАВНОМЕРНОЕ РАСПРЕДЕЛЕНИЕ МИН)
-        // ========================================================
+        // Алгоритм Фишера-Йетса для равномерного распределения
         let allIndices = Array.from({length: GRID_SIZE}, (_, i) => i);
         for (let i = allIndices.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
         }
         minesLocations = allIndices.slice(0, minesCount);
-        // ========================================================
 
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
@@ -326,7 +355,6 @@ mainBtn.addEventListener('click', () => {
         
         multiplierTrack.scrollLeft = 0;
 
-        // Запуск авто-режима
         if (isAutoMode) {
             autoInterval = setInterval(autoPlayStep, 300);
         }
@@ -345,6 +373,9 @@ mainBtn.addEventListener('click', () => {
         const winAmount = currentBet * currentMultiplier;
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
+
+        // ПОКАЗЫВАЕМ БАННЕР ВЫИГРЫША
+        showResultToast(true, winAmount);
         
         isGameActive = false;
         mainBtn.classList.remove('cashout-active');
@@ -380,7 +411,7 @@ function handleCellClick(cell, index) {
     openCell(cell, index);
 }
 
-// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ (ОБЩАЯ) ---
+// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ ---
 function openCell(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
@@ -476,6 +507,9 @@ function gameOver(isWin) {
         const winAmount = currentBet * currentMultiplier;
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
+        showResultToast(true, winAmount); // Показываем баннер выигрыша
+    } else {
+        showResultToast(false, currentBet); // Показываем баннер проигрыша
     }
     
     updateMainButtonText();
