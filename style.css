@@ -9,8 +9,8 @@
     --red-mine: #FF3B5C;
     --text-main: #B8D8FF;
     --text-muted: #5b7a9e;
-    --cell-bg: #112a4a;
-    --cell-hover: #1a3d6b;
+    --cell-bg: #06152A; 
+    --cell-hover: #0d2c58;
     --glass-border: rgba(0, 229, 255, 0.2);
 }
 
@@ -246,23 +246,15 @@ body {
     box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.05);
     transition: all 0.15s;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
     overflow: hidden;
 }
 
-/* Анимация исчезновения квадратика */
-@keyframes fadeOutBg {
-    0% { background-color: var(--cell-bg); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4); }
-    100% { background-color: transparent; box-shadow: none; border: none; }
-}
-
 .cell.revealed {
-    animation: fadeOutBg 0.2s ease-out forwards;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
     cursor: default;
-}
-
-.cell.revealed .content {
-    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 /* Сами иконки (картинки) */
@@ -275,32 +267,27 @@ body {
     z-index: 2;
 }
 
-/* Анимация появления контента */
 @keyframes popIn {
-    0% { transform: scale(0); opacity: 0; }
+    0% { transform: scale(0.5); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
 }
 
-/* Фон для выигрышной/проигрышной клетки (когда открыта) */
-.cell.revealed.gem-bg {
-    background: rgba(0, 229, 255, 0.05);
-    border: 1px solid rgba(0, 229, 255, 0.2);
-    box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.1);
-}
-.cell.revealed.mine-bg {
-    background: radial-gradient(circle at 30% 30%, rgba(255, 107, 129, 0.2), rgba(139, 28, 46, 0.2));
-    border: 1px solid rgba(255, 59, 92, 0.3);
-    box-shadow: inset 0 0 10px rgba(255, 59, 92, 0.1);
+.cell.revealed .content {
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 /* Стили для картинок (звезд и бомб) */
 .game-icon {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain; /* Сохраняет пропорции картинки, не обрезая края */
     border-radius: 8px;
     pointer-events: none;
-    filter: drop-shadow(0 0 2px rgba(0,0,0,0.5)); 
+}
+
+/* МАГИЯ ДЛЯ БОМБЫ: Убирает темный фон у картинки, оставляя только объект */
+img[alt="bomb"] {
+    mix-blend-mode: screen; 
 }
 
 /* --- Панель управления --- */
