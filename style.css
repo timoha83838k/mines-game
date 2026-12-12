@@ -37,6 +37,8 @@ body {
     width: 100vw;
     overflow: hidden;
     padding: 8px;
+    /* Отступ снизу для браузера Telegram */
+    padding-bottom: 30px; 
 }
 
 .app-container {
@@ -217,7 +219,7 @@ body {
 .multiplier-card .mult-value { font-size: 13px; font-weight: 800; color: var(--text-main); }
 .multiplier-card.active .mult-value { color: var(--neon-cyan); }
 
-/* --- Игровое поле (С ЗАЗОРОМ) --- */
+/* --- Игровое поле --- */
 .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -227,7 +229,7 @@ body {
     min-height: 0; 
     width: 100%;
     max-width: 400px;
-    max-height: 46vh; /* Слегка уменьшили, чтобы был зазор */
+    max-height: 46vh; 
     aspect-ratio: 1 / 1; 
     margin: 0 auto;
     align-self: center; 
