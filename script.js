@@ -23,7 +23,7 @@ let demoBalance = 10000;
 
 // АВТО РЕЖИМ
 let isAutoMode = false;
-let autoStopStars = 3; 
+let autoStopStars = 3; // Сколько звезд открыть
 let autoInterval = null;
 
 // DOM элементы
@@ -110,6 +110,7 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
+            // Клик работает только в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -236,15 +237,17 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// --- АВТО-ЛОГИКА ---
+// --- АВТО-ЛОГИКА (ИСПРАВЛЕНО) ---
 function autoPlayStep() {
     if (!isGameActive) {
         clearInterval(autoInterval);
         return;
     }
 
+    // Если открыто нужное количество звезд - останавливаемся
     if (safeCellsRevealed >= autoStopStars) {
         clearInterval(autoInterval);
+        // Эмулируем нажатие кнопки "Забрать"
         if (!mainBtn.classList.contains('cashout-disabled')) {
             mainBtn.click();
         }
@@ -260,6 +263,7 @@ function autoPlayStep() {
     const randomCell = closedCells[Math.floor(Math.random() * closedCells.length)];
     const index = parseInt(randomCell.dataset.index);
     
+    // Вызываем логику открытия напрямую
     openCell(randomCell, index);
 }
 
@@ -268,6 +272,7 @@ mainBtn.addEventListener('click', () => {
     if (isAnimating) return;
 
     if (!isGameActive) {
+        // СТАРТ ИГРЫ
         currentBet = parseFloat(betInput.value);
         const currentBal = isDemoMode ? demoBalance : balance;
         
@@ -304,12 +309,16 @@ mainBtn.addEventListener('click', () => {
         
         generateMultiplierTrack();
         
+        // ========================================================
+        // АЛГОРИТМ ФИШЕРА-ЙЕТСА (РАВНОМЕРНОЕ РАСПРЕДЕЛЕНИЕ МИН)
+        // ========================================================
         let allIndices = Array.from({length: GRID_SIZE}, (_, i) => i);
         for (let i = allIndices.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
         }
         minesLocations = allIndices.slice(0, minesCount);
+        // ========================================================
 
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
@@ -317,11 +326,13 @@ mainBtn.addEventListener('click', () => {
         
         multiplierTrack.scrollLeft = 0;
 
+        // Запуск авто-режима
         if (isAutoMode) {
             autoInterval = setInterval(autoPlayStep, 300);
         }
     } 
     else {
+        // ЗАБРАТЬ ВЫИГРЫШ
         if (mainBtn.classList.contains('cashout-disabled')) return;
         
         if (isAutoMode) {
@@ -369,10 +380,11 @@ function handleCellClick(cell, index) {
     openCell(cell, index);
 }
 
-// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ ---
+// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ (ОБЩАЯ) ---
 function openCell(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
+    // Логика демо-режима (подкрутка)
     if (isDemoMode && minesLocations.includes(index)) {
         if (Math.random() < 0.50) { 
             let newMineIndex = -1;
