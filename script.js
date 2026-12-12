@@ -31,6 +31,14 @@ const demoBadge = document.getElementById('demoBadge');
 const tabMain = document.getElementById('tabMain');
 const tabDemo = document.getElementById('tabDemo');
 
+// Модалки
+const questionBtn = document.getElementById('questionBtn');
+const rulesModal = document.getElementById('rulesModal');
+const closeRulesBtn = document.getElementById('closeRulesBtn');
+const shieldBtn = document.getElementById('shieldBtn');
+const fairModal = document.getElementById('fairModal');
+const closeFairBtn = document.getElementById('closeFairBtn');
+
 // Иконки
 const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
@@ -38,13 +46,36 @@ const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.0
 
 // Предзагрузка картинок
 function preloadImages() {
-    const imagesToLoad = ['IMG_0802-no-bg-HD-carve.photos.png', 'IMG_0808.png'];
+    const imagesToLoad = ['IMG_0802-no-bg-HD-carve.photos.png', 'IMG_0808.png', 'IMG_0818.png'];
     imagesToLoad.forEach(src => {
         const img = new Image();
         img.src = src;
     });
 }
 preloadImages();
+
+// --- МОДАЛЬНЫЕ ОКНА ---
+questionBtn.addEventListener('click', () => {
+    rulesModal.style.display = 'flex';
+});
+closeRulesBtn.addEventListener('click', () => {
+    rulesModal.style.display = 'none';
+});
+shieldBtn.addEventListener('click', () => {
+    fairModal.style.display = 'flex';
+});
+closeFairBtn.addEventListener('click', () => {
+    fairModal.style.display = 'none';
+});
+
+// Закрытие по клику на фон
+rulesModal.addEventListener('click', (e) => {
+    if (e.target === rulesModal) rulesModal.style.display = 'none';
+});
+fairModal.addEventListener('click', (e) => {
+    if (e.target === fairModal) fairModal.style.display = 'none';
+});
+// -----------------------
 
 // Инициализация поля
 function createGrid() {
@@ -95,9 +126,9 @@ function setBet(type) {
     betInput.value = val;
 }
 
-// Изменение количества мин
+// Изменение количества мин (МИНИМУМ 2)
 document.getElementById('minusMine').addEventListener('click', () => {
-    if (isGameActive || minesCount <= 1) return;
+    if (isGameActive || minesCount <= 2) return; // Теперь минимум 2
     minesCount--;
     minesCountEl.textContent = minesCount;
     totalSafeCells = GRID_SIZE - minesCount;
@@ -262,9 +293,8 @@ mainBtn.addEventListener('click', () => {
 function handleCellClick(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
-    // --- ЛОГИКА ДЕМО: 50/50 ШАНС ---
+    // Логика демо-режима
     if (isDemoMode && minesLocations.includes(index)) {
-        // В демо-режиме с шансом 50% мы переносим мину
         if (Math.random() < 0.50) { 
             let newMineIndex = -1;
             let attempts = 0;
@@ -284,7 +314,6 @@ function handleCellClick(cell, index) {
             }
         }
     }
-    // ------------------------------------
 
     cell.classList.add('revealed', 'disabled');
     const content = cell.querySelector('.content');
