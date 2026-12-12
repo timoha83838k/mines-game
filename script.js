@@ -236,7 +236,7 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// --- АВТО-ЛОГИКА ---
+// --- АВТО-ЛОГИКА (ИСПРАВЛЕНО) ---
 function autoPlayStep() {
     if (!isGameActive) {
         clearInterval(autoInterval);
@@ -246,22 +246,26 @@ function autoPlayStep() {
     // Если открыто нужное количество звезд - останавливаемся
     if (safeCellsRevealed >= autoStopStars) {
         clearInterval(autoInterval);
+        // Эмулируем нажатие кнопки "Забрать"
         if (!mainBtn.classList.contains('cashout-disabled')) {
             mainBtn.click();
         }
         return;
     }
 
+    // Ищем все закрытые ячейки
     const closedCells = Array.from(document.querySelectorAll('.cell:not(.revealed)'));
     if (closedCells.length === 0) {
         clearInterval(autoInterval);
         return;
     }
 
+    // Выбираем случайную закрытую ячейку
     const randomCell = closedCells[Math.floor(Math.random() * closedCells.length)];
     const index = parseInt(randomCell.dataset.index);
     
-    handleCellClick(randomCell, index);
+    // ВАЖНО: Вызываем логику открытия напрямую, минуя проверку на клик
+    openCell(randomCell, index);
 }
 
 // --- НАЖАТИЕ НА КНОПКУ (СТАРТ / ЗАБРАТЬ) ---
@@ -318,6 +322,7 @@ mainBtn.addEventListener('click', () => {
         
         multiplierTrack.scrollLeft = 0;
 
+        // Запуск авто-режима
         if (isAutoMode) {
             autoInterval = setInterval(autoPlayStep, 300);
         }
@@ -365,10 +370,17 @@ mainBtn.addEventListener('click', () => {
     }
 });
 
-// Клик по ячейке
+// Клик по ячейке (ручной режим)
 function handleCellClick(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
+    openCell(cell, index);
+}
 
+// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ (ОБЩАЯ) ---
+function openCell(cell, index) {
+    if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
+
+    // Логика демо-режима (подкрутка)
     if (isDemoMode && minesLocations.includes(index)) {
         if (Math.random() < 0.50) { 
             let newMineIndex = -1;
