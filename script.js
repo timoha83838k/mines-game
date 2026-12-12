@@ -110,6 +110,7 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
+            // Клик работает только в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -253,18 +254,16 @@ function autoPlayStep() {
         return;
     }
 
-    // Ищем все закрытые ячейки
     const closedCells = Array.from(document.querySelectorAll('.cell:not(.revealed)'));
     if (closedCells.length === 0) {
         clearInterval(autoInterval);
         return;
     }
 
-    // Выбираем случайную закрытую ячейку
     const randomCell = closedCells[Math.floor(Math.random() * closedCells.length)];
     const index = parseInt(randomCell.dataset.index);
     
-    // ВАЖНО: Вызываем логику открытия напрямую, минуя проверку на клик
+    // Вызываем логику открытия напрямую
     openCell(randomCell, index);
 }
 
@@ -310,11 +309,16 @@ mainBtn.addEventListener('click', () => {
         
         generateMultiplierTrack();
         
-        minesLocations = [];
-        while (minesLocations.length < minesCount) {
-            const rand = Math.floor(Math.random() * GRID_SIZE);
-            if (!minesLocations.includes(rand)) { minesLocations.push(rand); }
+        // ========================================================
+        // АЛГОРИТМ ФИШЕРА-ЙЕТСА (РАВНОМЕРНОЕ РАСПРЕДЕЛЕНИЕ МИН)
+        // ========================================================
+        let allIndices = Array.from({length: GRID_SIZE}, (_, i) => i);
+        for (let i = allIndices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
         }
+        minesLocations = allIndices.slice(0, minesCount);
+        // ========================================================
 
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
