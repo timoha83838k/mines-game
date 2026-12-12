@@ -247,7 +247,7 @@ body {
     transition: all 0.15s;
     position: relative;
     border: 1px solid rgba(255,255,255,0.02);
-    overflow: hidden; /* Чтобы эмодзи не вылезало */
+    overflow: hidden;
 }
 
 /* Анимация исчезновения квадратика */
@@ -265,10 +265,10 @@ body {
     animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-/* Сами иконки (бомбы и звезды) */
+/* Сами иконки (картинки) */
 .cell .content {
-    font-size: 24px;
-    line-height: 1;
+    width: 100%;
+    height: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -283,7 +283,7 @@ body {
 
 /* Фон для выигрышной/проигрышной клетки (когда открыта) */
 .cell.revealed.gem-bg {
-    background: rgba(0, 229, 255, 0.05); /* Легкий фон для звезды */
+    background: rgba(0, 229, 255, 0.05);
     border: 1px solid rgba(0, 229, 255, 0.2);
     box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.1);
 }
@@ -291,6 +291,16 @@ body {
     background: radial-gradient(circle at 30% 30%, rgba(255, 107, 129, 0.2), rgba(139, 28, 46, 0.2));
     border: 1px solid rgba(255, 59, 92, 0.3);
     box-shadow: inset 0 0 10px rgba(255, 59, 92, 0.1);
+}
+
+/* Стили для картинок (звезд и бомб) */
+.game-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    pointer-events: none;
+    filter: drop-shadow(0 0 2px rgba(0,0,0,0.5)); 
 }
 
 /* --- Панель управления --- */
