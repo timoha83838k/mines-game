@@ -16,6 +16,11 @@ let minesLocations = [];
 let currentMultiplier = 1.00;
 let isAnimating = false;
 
+// ДЕМО РЕЖИМ
+let isDemoMode = false;
+let demoBalance = 10000;
+let currentGameMinesCount = 3; // Реальное количество мин для генерации
+
 // DOM элементы
 const gridEl = document.getElementById('grid');
 const balanceEl = document.getElementById('balance');
@@ -23,25 +28,24 @@ const betInput = document.getElementById('betInput');
 const minesCountEl = document.getElementById('minesCount');
 const mainBtn = document.getElementById('mainBtn');
 const multiplierTrack = document.getElementById('multiplierTrack');
+const demoBadge = document.getElementById('demoBadge');
+const tabMain = document.getElementById('tabMain');
+const tabDemo = document.getElementById('tabDemo');
 
-// Иконки (HTML-теги с картинками)
+// Иконки
 const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
-// --- ПРЕДЗАГРУЗКА КАРТИНОК (РЕШАЕТ ПРОБЛЕМУ БЕЛЫХ КЛЕТОК) ---
+// Предзагрузка картинок
 function preloadImages() {
-    const imagesToLoad = [
-        'IMG_0802-no-bg-HD-carve.photos.png',
-        'IMG_0808.png'
-    ];
+    const imagesToLoad = ['IMG_0802-no-bg-HD-carve.photos.png', 'IMG_0808.png'];
     imagesToLoad.forEach(src => {
         const img = new Image();
         img.src = src;
     });
 }
-preloadImages(); // Запускаем загрузку сразу при старте страницы
-// -------------------------------------------------------------
+preloadImages();
 
 // Инициализация поля
 function createGrid() {
@@ -58,16 +62,37 @@ function createGrid() {
 
 // Обновление баланса
 function updateBalance() {
-    balanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
+    const currentVal = isDemoMode ? demoBalance : balance;
+    balanceEl.textContent = currentVal.toLocaleString('ru-RU').replace(',', '.');
 }
+
+// Переключение режимов
+tabMain.addEventListener('click', () => {
+    if (isGameActive) return;
+    isDemoMode = false;
+    tabMain.classList.add('active');
+    tabDemo.classList.remove('active');
+    demoBadge.style.display = 'none';
+    updateBalance();
+});
+
+tabDemo.addEventListener('click', () => {
+    if (isGameActive) return;
+    isDemoMode = true;
+    tabDemo.classList.add('active');
+    tabMain.classList.remove('active');
+    demoBadge.style.display = 'block';
+    updateBalance();
+});
 
 // Смена ставки
 function setBet(type) {
     if (isGameActive) return;
     let val = parseFloat(betInput.value) || 0;
+    const currentBal = isDemoMode ? demoBalance : balance;
     if (type === 'half') val = Math.max(1, Math.floor(val / 2));
     if (type === 'double') val = val * 2;
-    if (type === 'max') val = Math.floor(balance);
+    if (type === 'max') val = Math.floor(currentBal);
     betInput.value = val;
 }
 
@@ -96,7 +121,7 @@ function generateMultiplierTrack() {
     for (let i = 1; i <= totalSafeCells; i++) {
         let m = 1;
         for (let j = 0; j < i; j++) {
-            m *= (GRID_SIZE - j) / (GRID_SIZE - minesCount - j);
+            m *= (GRID_SIZE - j) / (GRID_SIZE - currentGameMinesCount - j); // Для ленты используем текущее кол-во мин
         }
         currentM = (m * 0.97).toFixed(2);
 
@@ -126,7 +151,6 @@ function scrollToActiveMultiplier() {
 // Обновление обводки
 function updateTrackHighlight() {
     const cards = multiplierTrack.querySelectorAll('.multiplier-card');
-    
     cards.forEach(card => {
         const step = parseInt(card.dataset.step);
         if (step < safeCellsRevealed) {
@@ -139,7 +163,6 @@ function updateTrackHighlight() {
             card.classList.remove('passed', 'active');
         }
     });
-
     scrollToActiveMultiplier();
 }
 
@@ -149,23 +172,29 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// НАЖАТИЕ НА ЕДИНСТВЕННУЮ КНОПКУ (Старт / Забрать)
+// НАЖАТИЕ НА КНОПКУ
 mainBtn.addEventListener('click', () => {
     if (isAnimating) return;
 
     if (!isGameActive) {
         currentBet = parseFloat(betInput.value);
+        const currentBal = isDemoMode ? demoBalance : balance;
         
         if (isNaN(currentBet) || currentBet < 1) {
             alert("Минимальная ставка 1!");
             return;
         }
-        if (currentBet > balance) {
+        if (currentBet > currentBal) {
             alert("Недостаточно средств!");
             return;
         }
 
-        balance -= currentBet;
+        // Списание
+        if (isDemoMode) {
+            demoBalance -= currentBet;
+        } else {
+            balance -= currentBet;
+        }
         updateBalance();
         
         createGrid();
@@ -173,10 +202,17 @@ mainBtn.addEventListener('click', () => {
         safeCellsRevealed = 0;
         currentMultiplier = 1.00;
         
+        // ЛОГИКА ДЕМО: шанс выиграть в 2 раза больше (уменьшаем реальное кол-во мин)
+        if (isDemoMode) {
+            currentGameMinesCount = Math.max(1, Math.floor(minesCount / 2)); 
+        } else {
+            currentGameMinesCount = minesCount;
+        }
+
         generateMultiplierTrack();
         
         minesLocations = [];
-        while (minesLocations.length < minesCount) {
+        while (minesLocations.length < currentGameMinesCount) {
             const rand = Math.floor(Math.random() * GRID_SIZE);
             if (!minesLocations.includes(rand)) {
                 minesLocations.push(rand);
@@ -195,7 +231,12 @@ mainBtn.addEventListener('click', () => {
         isAnimating = true;
 
         const winAmount = currentBet * currentMultiplier;
-        balance += winAmount;
+        
+        if (isDemoMode) {
+            demoBalance += winAmount;
+        } else {
+            balance += winAmount;
+        }
         updateBalance();
         
         isGameActive = false;
@@ -257,7 +298,7 @@ function handleCellClick(cell, index) {
             updateMainButtonText();
         }
 
-        if (safeCellsRevealed === totalSafeCells) {
+        if (safeCellsRevealed === (GRID_SIZE - currentGameMinesCount)) {
             gameOver(true);
         }
     }
@@ -285,28 +326,4 @@ function gameOver(isWin) {
                     content.innerHTML = GEM_IMG;
                 }
                 cell.classList.add('disabled');
-            }, delay);
-            delay += 30;
-        }
-    });
-
-    if (isWin) {
-        const winAmount = currentBet * currentMultiplier;
-        balance += winAmount;
-        updateBalance();
-    }
-    
-    updateMainButtonText();
-
-    setTimeout(() => {
-        mainBtn.textContent = `Начать игру`;
-        mainBtn.classList.remove('cashout-active', 'cashout-disabled');
-        multiplierTrack.scrollLeft = 0;
-        isAnimating = false;
-    }, 1500);
-}
-
-// Инициализация
-createGrid();
-updateBalance();
-generateMultiplierTrack();
+           
