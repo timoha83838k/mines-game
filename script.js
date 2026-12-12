@@ -326,4 +326,32 @@ function gameOver(isWin) {
                     content.innerHTML = GEM_IMG;
                 }
                 cell.classList.add('disabled');
-           
+            }, delay);
+            delay += 30;
+        }
+    });
+
+    if (isWin) {
+        const winAmount = currentBet * currentMultiplier;
+        if (isDemoMode) {
+            demoBalance += winAmount;
+        } else {
+            balance += winAmount;
+        }
+        updateBalance();
+    }
+    
+    updateMainButtonText();
+
+    setTimeout(() => {
+        mainBtn.textContent = `Начать игру`;
+        mainBtn.classList.remove('cashout-active', 'cashout-disabled');
+        multiplierTrack.scrollLeft = 0;
+        isAnimating = false;
+    }, 1500);
+}
+
+// Инициализация
+createGrid();
+updateBalance();
+generateMultiplierTrack();
