@@ -422,7 +422,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 .modal-text p { margin-bottom: 8px; font-size: 13px; line-height: 1.4; color: var(--text-main); }
 .modal-text b { color: var(--neon-cyan); }
 
-/* --- КОНФЕТТИ (ИСПАРЕНИЕ РАНЬШЕ) --- */
+/* --- КОНФЕТТИ (ДО ПОСЛЕДНЕГО РЯДА) --- */
 #confetti-container {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -446,16 +446,34 @@ img[alt="bomb"] { mix-blend-mode: screen; }
         transform: translateY(-10vh) rotate(0deg); 
         opacity: 1; 
     }
-    40% { 
-        transform: translateY(30vh) rotate(300deg); 
+    50% { 
+        transform: translateY(40vh) rotate(300deg); 
         opacity: 1; 
     }
-    60% { 
-        transform: translateY(50vh) rotate(450deg); 
-        opacity: 0; /* Полностью исчезает здесь (середина поля) */
+    80% { 
+        /* 70vh — это примерно уровень 5-го ряда поля */
+        transform: translateY(70vh) rotate(600deg); 
+        opacity: 0; /* Исчезает прямо над последним рядом */
     }
     100% { 
-        transform: translateY(80vh) rotate(720deg); 
-        opacity: 0; /* Продолжает лететь невидимым */
+        /* Долетает до 90vh невидимым, чтобы не было "магнита" */
+        transform: translateY(90vh) rotate(720deg); 
+        opacity: 0; 
     }
+}
+
+/* --- АНИМАЦИЯ ТРЯСКИ КНОПКИ --- */
+@keyframes shake {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+}
+
+.btn-main.shake {
+    animation: shake 0.4s ease-in-out;
+    /* Легкая фиолетовая подсветка */
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.8), 0 3px 0 #4a3e9e; 
 }
