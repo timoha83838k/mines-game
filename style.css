@@ -442,24 +442,10 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 }
 
 @keyframes fall {
-    0% { 
-        transform: translateY(-10vh) rotate(0deg); 
-        opacity: 1; 
-    }
-    50% { 
-        transform: translateY(40vh) rotate(300deg); 
-        opacity: 1; 
-    }
-    80% { 
-        /* 70vh — это примерно уровень 5-го ряда поля */
-        transform: translateY(70vh) rotate(600deg); 
-        opacity: 0; /* Исчезает прямо над последним рядом */
-    }
-    100% { 
-        /* Долетает до 90vh невидимым, чтобы не было "магнита" */
-        transform: translateY(90vh) rotate(720deg); 
-        opacity: 0; 
-    }
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    50% { transform: translateY(40vh) rotate(300deg); opacity: 1; }
+    80% { transform: translateY(70vh) rotate(600deg); opacity: 0; }
+    100% { transform: translateY(90vh) rotate(720deg); opacity: 0; }
 }
 
 /* --- АНИМАЦИЯ ТРЯСКИ КНОПКИ --- */
@@ -474,6 +460,31 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 
 .btn-main.shake {
     animation: shake 0.4s ease-in-out;
-    /* Легкая фиолетовая подсветка */
     box-shadow: 0 0 15px rgba(124, 58, 237, 0.8), 0 3px 0 #4a3e9e; 
+}
+
+/* --- АНИМАЦИЯ ВЗРЫВА МИНЫ (КОМБИНАЦИЯ 1 И 2) --- */
+@keyframes screenShake {
+    0% { transform: translate(0, 0) rotate(0); }
+    20% { transform: translate(-3px, 2px) rotate(-1deg); }
+    40% { transform: translate(3px, -2px) rotate(1deg); }
+    60% { transform: translate(-3px, -2px) rotate(-1deg); }
+    80% { transform: translate(3px, 2px) rotate(1deg); }
+    100% { transform: translate(0, 0) rotate(0); }
+}
+
+.grid.shake-effect {
+    animation: screenShake 0.3s ease-in-out;
+}
+
+@keyframes mineBlast {
+    0% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.8); background-color: transparent; }
+    50% { box-shadow: 0 0 30px 15px rgba(255, 59, 92, 0.4); background-color: rgba(255, 59, 92, 0.2); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0); background-color: transparent; }
+}
+
+.cell.blast {
+    animation: mineBlast 0.5s ease-out;
+    border: 1px solid var(--red-mine);
+    z-index: 10;
 }
