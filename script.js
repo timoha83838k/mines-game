@@ -106,7 +106,6 @@ function launchConfetti() {
 // --- ФУНКЦИЯ ТРЯСКИ КНОПКИ ---
 function shakeButton() {
     mainBtn.classList.add('shake');
-    // Убираем класс через 400мс, чтобы можно было потрясти снова
     setTimeout(() => {
         mainBtn.classList.remove('shake');
     }, 400);
@@ -154,7 +153,6 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
-            // Клик работает только в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -382,7 +380,6 @@ mainBtn.addEventListener('click', () => {
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
 
-        // ЗАПУСК КОНФЕТТИ ПРИ ВЫИГРЫШЕ
         launchConfetti();
         
         isGameActive = false;
@@ -415,7 +412,6 @@ mainBtn.addEventListener('click', () => {
 
 // Клик по ячейке (ручной режим)
 function handleCellClick(cell, index) {
-    // Если игра не активна, трясем кнопку и выходим
     if (!isGameActive) {
         shakeButton();
         return;
@@ -452,8 +448,14 @@ function openCell(cell, index) {
     const content = cell.querySelector('.content');
 
     if (minesLocations.includes(index)) {
-        cell.classList.add('mine-bg');
+        // ВЗРЫВ (если нажали на мину)
+        cell.classList.add('mine-bg', 'blast'); // Добавляем класс blast
         content.innerHTML = MINE_IMG;
+        
+        // Тряска всего поля
+        gridEl.classList.add('shake-effect');
+        setTimeout(() => gridEl.classList.remove('shake-effect'), 300);
+
         gameOver(false);
     } else {
         cell.classList.add('gem-bg');
@@ -505,6 +507,7 @@ function gameOver(isWin) {
                 if (minesLocations.includes(index)) {
                     cell.classList.add('revealed', 'mine-bg');
                     content.innerHTML = MINE_IMG;
+                    // Не добавляем blast, чтобы не было вспышки на всех минах
                 } else {
                     cell.classList.add('revealed', 'gem-bg');
                     content.innerHTML = GEM_IMG;
@@ -520,7 +523,6 @@ function gameOver(isWin) {
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
         
-        // ЗАПУСК КОНФЕТТИ ПРИ ВЫИГРЫШЕ (ОТКРЫЛ ВСЕ ПОЛЕ)
         launchConfetti();
     }
     
