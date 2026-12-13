@@ -23,7 +23,7 @@ let demoBalance = 10000;
 
 // АВТО РЕЖИМ
 let isAutoMode = false;
-let autoStopStars = 3; // Сколько звезд открыть
+let autoStopStars = 3; 
 let autoInterval = null;
 
 // DOM элементы
@@ -73,18 +73,16 @@ function launchConfetti() {
     const container = document.getElementById('confetti-container');
     const colors = ['#00E5FF', '#FFD54A', '#FF3B5C', '#B8D8FF', '#ffffff', '#a855f7'];
     
-    // Создаем 50 частиц
     for (let i = 0; i < 50; i++) {
         const piece = document.createElement('div');
         piece.classList.add('confetti-piece');
         
-        // Рандомные параметры
-        const left = Math.random() * 100; // от 0 до 100vw
-        const animDuration = 1.5 + Math.random() * 0.5; // от 1.5 до 2 секунд
-        const animDelay = Math.random() * 0.2; // небольшая задержка
+        const left = Math.random() * 100;
+        const animDuration = 1.2 + Math.random() * 0.5;
+        const animDelay = Math.random() * 0.2;
         const color = colors[Math.floor(Math.random() * colors.length)];
-        const width = 6 + Math.random() * 6; // от 6 до 12px
-        const height = 10 + Math.random() * 10; // от 10 до 20px
+        const width = 6 + Math.random() * 6;
+        const height = 10 + Math.random() * 10;
         
         piece.style.left = `${left}vw`;
         piece.style.backgroundColor = color;
@@ -93,18 +91,25 @@ function launchConfetti() {
         piece.style.animationDuration = `${animDuration}s`;
         piece.style.animationDelay = `${animDelay}s`;
         
-        // Скругление (чтобы были не только прямоугольники, но и кружки)
         if (Math.random() > 0.5) {
             piece.style.borderRadius = '50%';
         }
 
         container.appendChild(piece);
 
-        // Удаляем элемент после завершения анимации
         setTimeout(() => {
             piece.remove();
         }, (animDuration + animDelay) * 1000);
     }
+}
+
+// --- ФУНКЦИЯ ТРЯСКИ КНОПКИ ---
+function shakeButton() {
+    mainBtn.classList.add('shake');
+    // Убираем класс через 400мс, чтобы можно было потрясти снова
+    setTimeout(() => {
+        mainBtn.classList.remove('shake');
+    }, 400);
 }
 
 // --- ПЕРЕКЛЮЧАТЕЛИ РЕЖИМОВ ---
@@ -149,6 +154,7 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
+            // Клик работает только в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -376,7 +382,7 @@ mainBtn.addEventListener('click', () => {
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
 
-        // ЗАПУСК КОНФЕТТИ ПРИ ВЫИГРЫШЕ (ЗАБРАЛ САМ)
+        // ЗАПУСК КОНФЕТТИ ПРИ ВЫИГРЫШЕ
         launchConfetti();
         
         isGameActive = false;
@@ -409,7 +415,12 @@ mainBtn.addEventListener('click', () => {
 
 // Клик по ячейке (ручной режим)
 function handleCellClick(cell, index) {
-    if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
+    // Если игра не активна, трясем кнопку и выходим
+    if (!isGameActive) {
+        shakeButton();
+        return;
+    }
+    if (isAnimating || cell.classList.contains('revealed')) return;
     openCell(cell, index);
 }
 
