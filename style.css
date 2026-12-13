@@ -495,8 +495,8 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 
 /* --- ПРОФИЛЬ (ОБНОВЛЕНО) --- */
 .profile-modal-content {
-    /* Красивый градиентный фон для профиля */
-    background: radial-gradient(circle at 50% 0%, #1a3d6b 0%, #0A2B56 60%, #06152A 100%);
+    /* УСИЛЕННЫЙ ГРАДИЕНТ */
+    background: radial-gradient(circle at 50% 0%, #1e5a9e 0%, #0c3163 40%, #06152A 100%);
     border: 1px solid var(--glass-border);
     box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.1);
     padding: 25px;
@@ -512,7 +512,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 }
 
 .profile-avatar-large {
-    width: 90px; /* Увеличили аватарку в профиле (было 80) */
+    width: 90px; 
     height: 90px;
     border-radius: 50%;
     background: var(--panel-bg);
@@ -525,7 +525,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 }
 
 .profile-avatar-large svg {
-    width: 50px; /* Увеличили иконку внутри (было 45) */
+    width: 50px; 
     height: 50px;
     fill: var(--text-muted);
     margin-top: 6px;
@@ -571,7 +571,6 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 }
 .btn-blue:active { transform: translateY(3px); box-shadow: none; }
 
-/* Кнопка "Вывести" теперь в желтом стиле */
 .btn-gray {
     background: linear-gradient(135deg, #FFD54A, #fca311);
     color: #000;
@@ -580,19 +579,21 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 }
 .btn-gray:active { transform: translateY(3px); box-shadow: none; }
 
+/* УВЕЛИЧЕННЫЙ РЕФЕРАЛЬНЫЙ БЛОК */
 .ref-section {
     text-align: left;
-    background: rgba(0,0,0,0.25); /* Чуть темнее для контраста на градиенте */
-    padding: 15px;
-    border-radius: 12px;
+    background: rgba(0,0,0,0.3); 
+    padding: 20px; /* Увеличили паддинг с 15 до 20 */
+    border-radius: 14px; /* Чуть больше скругление */
     margin-bottom: 20px;
-    border: 1px solid rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05); /* Сделали рамку чуть заметнее */
 }
 
 .ref-section h3 {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
+    font-size: 14px; /* Увеличили шрифт */
+    color: var(--text-main); /* Сделали цвет ярче */
+    margin-bottom: 12px;
+    font-weight: 600;
 }
 
 .ref-input-group {
@@ -602,12 +603,12 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 
 .ref-input-group input {
     flex: 1;
-    background: var(--bg-color);
+    background: rgba(0,0,0,0.4); /* Темнее для контраста */
     border: 1px solid rgba(255,255,255,0.05);
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 10px 12px; /* Чуть больше высота */
     color: var(--text-main);
-    font-size: 12px;
+    font-size: 13px; /* Чуть крупнее шрифт */
     outline: none;
 }
 
@@ -616,9 +617,9 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     color: #000;
     border: none;
     border-radius: 8px;
-    padding: 0 12px;
+    padding: 0 15px; /* Чуть шире кнопка */
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
     transition: 0.2s;
     box-shadow: 0 2px 5px rgba(0,0,0,0.3);
@@ -626,12 +627,18 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 .btn-copy:active { transform: scale(0.95); }
 
 .ref-hint {
-    font-size: 11px;
+    font-size: 12px; /* Увеличили шрифт с 11 до 12 */
     color: var(--text-muted);
-    margin-top: 8px;
+    margin-top: 12px;
+    line-height: 1.4;
 }
 
-/* Кнопка "Закрыть" теперь в фиолетовом стиле */
+/* Выделение 10% */
+.highlight {
+    color: var(--gold);
+    font-weight: 800;
+}
+
 .btn-close-modal {
     background: linear-gradient(135deg, #7c3aed, #6c5ce7);
     border: none;
