@@ -493,7 +493,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     z-index: 10;
 }
 
-/* --- ПРОФИЛЬ (ИСПРАВЛЕНО) --- */
+/* --- ПРОФИЛЬ (ОБНОВЛЕНО) --- */
 .profile-modal-content {
     background: radial-gradient(circle at 50% 0%, #1e5a9e 0%, #0c3163 40%, #06152A 100%);
     border: 1px solid var(--glass-border);
@@ -595,21 +595,22 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     font-weight: 600;
 }
 
+/* УВЕЛИЧЕННОЕ ПОЛЕ С ССЫЛКОЙ */
 .ref-input-group {
     display: flex;
     gap: 8px;
-    width: 100%; /* Важно, чтобы не вылезало */
+    width: 100%;
 }
 
 .ref-input-group input {
-    flex: 1; /* Поле занимает всё свободное место */
-    min-width: 0; /* Важно для flex-элементов с input */
+    flex: 1; 
+    min-width: 0; 
     background: rgba(0,0,0,0.4); 
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1); /* Чуть ярче рамка */
     border-radius: 8px;
-    padding: 10px 12px; 
+    padding: 12px 14px; /* Увеличили высоту поля (было 10px 12px) */
     color: var(--text-main);
-    font-size: 12px;
+    font-size: 13px; /* Увеличили шрифт (было 12) */
     outline: none;
 }
 
@@ -624,8 +625,8 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     cursor: pointer;
     transition: 0.2s;
     box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-    white-space: nowrap; /* Текст кнопки не переносится */
-    flex-shrink: 0; /* Кнопка не сжимается */
+    white-space: nowrap; 
+    flex-shrink: 0; 
 }
 .btn-copy:active { transform: scale(0.95); }
 
