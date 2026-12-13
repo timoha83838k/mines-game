@@ -170,6 +170,12 @@ body {
 
 .info-icon:hover { fill: var(--text-main); }
 
+/* Стили для выключенного звука */
+.info-icon.muted {
+    fill: var(--red-mine);
+    opacity: 0.6;
+}
+
 .multiplier-track-wrapper {
     flex: 1;
     overflow: hidden;
@@ -493,7 +499,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     z-index: 10;
 }
 
-/* --- ПРОФИЛЬ (ОБНОВЛЕНО) --- */
+/* --- ПРОФИЛЬ --- */
 .profile-modal-content {
     background: radial-gradient(circle at 50% 0%, #1e5a9e 0%, #0c3163 40%, #06152A 100%);
     border: 1px solid var(--glass-border);
@@ -578,7 +584,6 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 }
 .btn-gray:active { transform: translateY(3px); box-shadow: none; }
 
-/* УВЕЛИЧЕННЫЙ РЕФЕРАЛЬНЫЙ БЛОК */
 .ref-section {
     text-align: left;
     background: rgba(0,0,0,0.3); 
@@ -595,7 +600,6 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     font-weight: 600;
 }
 
-/* УВЕЛИЧЕННОЕ ПОЛЕ С ССЫЛКОЙ */
 .ref-input-group {
     display: flex;
     gap: 8px;
@@ -606,11 +610,11 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     flex: 1; 
     min-width: 0; 
     background: rgba(0,0,0,0.4); 
-    border: 1px solid rgba(255,255,255,0.1); /* Чуть ярче рамка */
+    border: 1px solid rgba(255,255,255,0.1);
     border-radius: 8px;
-    padding: 12px 14px; /* Увеличили высоту поля (было 10px 12px) */
+    padding: 12px 14px; 
     color: var(--text-main);
-    font-size: 13px; /* Увеличили шрифт (было 12) */
+    font-size: 13px; 
     outline: none;
 }
 
