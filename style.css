@@ -493,9 +493,8 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     z-index: 10;
 }
 
-/* --- ПРОФИЛЬ (ОБНОВЛЕНО) --- */
+/* --- ПРОФИЛЬ (ИСПРАВЛЕНО) --- */
 .profile-modal-content {
-    /* УСИЛЕННЫЙ ГРАДИЕНТ */
     background: radial-gradient(circle at 50% 0%, #1e5a9e 0%, #0c3163 40%, #06152A 100%);
     border: 1px solid var(--glass-border);
     box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.1);
@@ -583,15 +582,15 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 .ref-section {
     text-align: left;
     background: rgba(0,0,0,0.3); 
-    padding: 20px; /* Увеличили паддинг с 15 до 20 */
-    border-radius: 14px; /* Чуть больше скругление */
+    padding: 20px; 
+    border-radius: 14px; 
     margin-bottom: 20px;
-    border: 1px solid rgba(255,255,255,0.05); /* Сделали рамку чуть заметнее */
+    border: 1px solid rgba(255,255,255,0.05); 
 }
 
 .ref-section h3 {
-    font-size: 14px; /* Увеличили шрифт */
-    color: var(--text-main); /* Сделали цвет ярче */
+    font-size: 14px; 
+    color: var(--text-main); 
     margin-bottom: 12px;
     font-weight: 600;
 }
@@ -599,16 +598,18 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 .ref-input-group {
     display: flex;
     gap: 8px;
+    width: 100%; /* Важно, чтобы не вылезало */
 }
 
 .ref-input-group input {
-    flex: 1;
-    background: rgba(0,0,0,0.4); /* Темнее для контраста */
+    flex: 1; /* Поле занимает всё свободное место */
+    min-width: 0; /* Важно для flex-элементов с input */
+    background: rgba(0,0,0,0.4); 
     border: 1px solid rgba(255,255,255,0.05);
     border-radius: 8px;
-    padding: 10px 12px; /* Чуть больше высота */
+    padding: 10px 12px; 
     color: var(--text-main);
-    font-size: 13px; /* Чуть крупнее шрифт */
+    font-size: 12px;
     outline: none;
 }
 
@@ -617,23 +618,24 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     color: #000;
     border: none;
     border-radius: 8px;
-    padding: 0 15px; /* Чуть шире кнопка */
+    padding: 0 15px; 
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
     transition: 0.2s;
     box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    white-space: nowrap; /* Текст кнопки не переносится */
+    flex-shrink: 0; /* Кнопка не сжимается */
 }
 .btn-copy:active { transform: scale(0.95); }
 
 .ref-hint {
-    font-size: 12px; /* Увеличили шрифт с 11 до 12 */
+    font-size: 12px; 
     color: var(--text-muted);
     margin-top: 12px;
     line-height: 1.4;
 }
 
-/* Выделение 10% */
 .highlight {
     color: var(--gold);
     font-weight: 800;
