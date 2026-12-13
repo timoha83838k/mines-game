@@ -26,16 +26,10 @@ let isAutoMode = false;
 let autoStopStars = 3; 
 let autoInterval = null;
 
-// ЗВУКИ
+// ЗВУКИ (Web Audio API)
 let soundEnabled = true;
-const soundClick = new Audio('click.mp3.mp3'); 
-const soundBoom = new Audio('boom.mp3.mp3');
-const soundWin = new Audio('win.mp3.m4a'); 
-
-// Предзагрузка звуков (чтобы не было задержек)
-soundClick.load();
-soundBoom.load();
-soundWin.load();
+let audioCtx = null;
+let audioBuffers = {};
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -78,31 +72,54 @@ const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon"
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
-// --- ПРОГРЕВ ЗВУКОВ (Решает проблему блокировки браузером) ---
-function unlockAudio() {
-    const sounds = [soundClick, soundBoom, soundWin];
-    sounds.forEach(sound => {
-        sound.play().then(() => {
-            sound.pause();
-            sound.currentTime = 0;
-        }).catch(() => {});
-    });
-    // Убираем обработчик после первого клика
-    document.removeEventListener('click', unlockAudio);
-    document.removeEventListener('touchstart', unlockAudio);
-}
-document.addEventListener('click', unlockAudio);
-document.addEventListener('touchstart', unlockAudio);
+// --- АУДИО СИСТЕМА (Web Audio API) ---
+async function initAudio() {
+    if (audioCtx) return;
+    
+    // Создаем контекст (браузеры разрешают это только после клика)
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Загружаем и декодируем звуки в память
+    const loadSound = async (url, key) => {
+        try {
+            const response = await fetch(url);
+            const arrayBuffer = await response.arrayBuffer();
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+            audioBuffers[key] = audioBuffer;
+        } catch (e) {
+            console.log(`Ошибка загрузки звука ${key}:`, e);
+        }
+    };
 
-// --- ФУНКЦИЯ ВОСПРОИЗВЕДЕНИЯ ЗВУКА (Мгновенная) ---
-function playSound(soundObj) {
-    if (!soundEnabled) return;
-    soundObj.currentTime = 0; 
-    soundObj.play().catch(e => console.log("Ошибка звука:", e));
+    await Promise.all([
+        loadSound('click.mp3.mp3', 'click'),
+        loadSound('boom.mp3.mp3', 'boom'),
+        loadSound('win.mp3.m4a', 'win')
+    ]);
+}
+
+// Разблокировка аудио при первом клике
+document.addEventListener('click', () => {
+    if (!audioCtx) {
+        initAudio();
+    } else if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}, { once: true });
+
+// Воспроизведение звука
+function playSound(key) {
+    if (!soundEnabled || !audioCtx || !audioBuffers[key]) return;
+    
+    const source = audioCtx.createBufferSource();
+    source.buffer = audioBuffers[key];
+    source.connect(audioCtx.destination);
+    source.start(0);
 }
 
 // --- ПЕРЕКЛЮЧАТЕЛЬ ЗВУКА ---
-soundToggleBtn.addEventListener('click', () => {
+soundToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation(); // Чтобы не срабатывал общий клик
     soundEnabled = !soundEnabled;
     if (soundEnabled) {
         soundToggleBtn.classList.remove('muted');
@@ -452,7 +469,7 @@ mainBtn.addEventListener('click', () => {
         updateBalance();
 
         // ЗВУК ВЫИГРЫША
-        playSound(soundWin);
+        playSound('win');
         launchConfetti();
         
         isGameActive = false;
@@ -525,7 +542,7 @@ function openCell(cell, index) {
         content.innerHTML = MINE_IMG;
         
         // ЗВУК ВЗРЫВА
-        playSound(soundBoom);
+        playSound('boom');
 
         gridEl.classList.add('shake-effect');
         setTimeout(() => gridEl.classList.remove('shake-effect'), 300);
@@ -536,7 +553,7 @@ function openCell(cell, index) {
         content.innerHTML = GEM_IMG;
 
         // ЗВУК КЛИКА
-        playSound(soundClick);
+        playSound('click');
 
         safeCellsRevealed++;
         
@@ -601,7 +618,7 @@ function gameOver(isWin) {
         updateBalance();
         
         // ЗВУК ВЫИГРЫША
-        playSound(soundWin);
+        playSound('win');
         launchConfetti();
     }
     
