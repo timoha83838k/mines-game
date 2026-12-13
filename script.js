@@ -37,6 +37,14 @@ const demoBadge = document.getElementById('demoBadge');
 const tabMain = document.getElementById('tabMain');
 const tabDemo = document.getElementById('tabDemo');
 
+// Профиль
+const profileBtn = document.getElementById('profileBtn');
+const profileModal = document.getElementById('profileModal');
+const closeProfileBtn = document.getElementById('closeProfileBtn');
+const profileBalanceEl = document.getElementById('profileBalance');
+const copyRefBtn = document.getElementById('copyRefBtn');
+const refLinkInput = document.getElementById('refLinkInput');
+
 // Переключатели Ручная/Авто
 const manualControls = document.getElementById('manualControls');
 const autoControls = document.getElementById('autoControls');
@@ -67,6 +75,38 @@ function preloadImages() {
     });
 }
 preloadImages();
+
+// --- ПРОФИЛЬ ---
+profileBtn.addEventListener('click', () => {
+    // Обновляем баланс в профиле при открытии
+    profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
+    profileModal.style.display = 'flex';
+});
+
+closeProfileBtn.addEventListener('click', () => {
+    profileModal.style.display = 'none';
+});
+
+// Закрытие по клику на фон
+profileModal.addEventListener('click', (e) => {
+    if (e.target === profileModal) profileModal.style.display = 'none';
+});
+
+// Копирование реферальной ссылки
+copyRefBtn.addEventListener('click', () => {
+    refLinkInput.select();
+    refLinkInput.setSelectionRange(0, 99999); // Для мобильных
+    
+    try {
+        document.execCommand('copy');
+        copyRefBtn.textContent = 'Скопировано!';
+        setTimeout(() => {
+            copyRefBtn.textContent = 'Поделиться';
+        }, 1500);
+    } catch (err) {
+        alert('Не удалось скопировать. Выделите текст вручную.');
+    }
+});
 
 // --- ФУНКЦИЯ КОНФЕТТИ ---
 function launchConfetti() {
@@ -311,7 +351,6 @@ mainBtn.addEventListener('click', () => {
     if (isAnimating) return;
 
     if (!isGameActive) {
-        // СТАРТ ИГРЫ
         currentBet = parseFloat(betInput.value);
         const currentBal = isDemoMode ? demoBalance : balance;
         
@@ -366,7 +405,6 @@ mainBtn.addEventListener('click', () => {
         }
     } 
     else {
-        // ЗАБРАТЬ ВЫИГРЫШ
         if (mainBtn.classList.contains('cashout-disabled')) return;
         
         if (isAutoMode) {
@@ -448,11 +486,9 @@ function openCell(cell, index) {
     const content = cell.querySelector('.content');
 
     if (minesLocations.includes(index)) {
-        // ВЗРЫВ (если нажали на мину)
-        cell.classList.add('mine-bg', 'blast'); // Добавляем класс blast
+        cell.classList.add('mine-bg', 'blast'); 
         content.innerHTML = MINE_IMG;
         
-        // Тряска всего поля
         gridEl.classList.add('shake-effect');
         setTimeout(() => gridEl.classList.remove('shake-effect'), 300);
 
@@ -507,7 +543,6 @@ function gameOver(isWin) {
                 if (minesLocations.includes(index)) {
                     cell.classList.add('revealed', 'mine-bg');
                     content.innerHTML = MINE_IMG;
-                    // Не добавляем blast, чтобы не было вспышки на всех минах
                 } else {
                     cell.classList.add('revealed', 'gem-bg');
                     content.innerHTML = GEM_IMG;
