@@ -28,9 +28,14 @@ let autoInterval = null;
 
 // ЗВУКИ
 let soundEnabled = true;
-const soundClick = new Audio('click.mp3.mp3'); // Учитываем двойное расширение GitHub
+const soundClick = new Audio('click.mp3.mp3'); 
 const soundBoom = new Audio('boom.mp3.mp3');
-const soundWin = new Audio('win.mp3.m4a'); // У win другое расширение
+const soundWin = new Audio('win.mp3.m4a'); 
+
+// Предзагрузка звуков (чтобы не было задержек)
+soundClick.load();
+soundBoom.load();
+soundWin.load();
 
 // DOM элементы
 const gridEl = document.getElementById('grid');
@@ -73,21 +78,27 @@ const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon"
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
-// Предзагрузка картинок
-function preloadImages() {
-    const imagesToLoad = ['IMG_0802-no-bg-HD-carve.photos.png', 'IMG_0808.png', 'IMG_0818.png'];
-    imagesToLoad.forEach(src => {
-        const img = new Image();
-        img.src = src;
+// --- ПРОГРЕВ ЗВУКОВ (Решает проблему блокировки браузером) ---
+function unlockAudio() {
+    const sounds = [soundClick, soundBoom, soundWin];
+    sounds.forEach(sound => {
+        sound.play().then(() => {
+            sound.pause();
+            sound.currentTime = 0;
+        }).catch(() => {});
     });
+    // Убираем обработчик после первого клика
+    document.removeEventListener('click', unlockAudio);
+    document.removeEventListener('touchstart', unlockAudio);
 }
-preloadImages();
+document.addEventListener('click', unlockAudio);
+document.addEventListener('touchstart', unlockAudio);
 
-// --- ФУНКЦИЯ ВОСПРОИЗВЕДЕНИЯ ЗВУКА ---
+// --- ФУНКЦИЯ ВОСПРОИЗВЕДЕНИЯ ЗВУКА (Мгновенная) ---
 function playSound(soundObj) {
     if (!soundEnabled) return;
-    soundObj.currentTime = 0; // Сбрасываем на начало, чтобы можно было быстро кликать
-    soundObj.play().catch(e => console.log("Ошибка воспроизведения звука:", e));
+    soundObj.currentTime = 0; 
+    soundObj.play().catch(e => console.log("Ошибка звука:", e));
 }
 
 // --- ПЕРЕКЛЮЧАТЕЛЬ ЗВУКА ---
