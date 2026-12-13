@@ -422,7 +422,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 .modal-text p { margin-bottom: 8px; font-size: 13px; line-height: 1.4; color: var(--text-main); }
 .modal-text b { color: var(--neon-cyan); }
 
-/* --- КОНФЕТТИ (ИСПАРЕНИЕ НА 3/4 ЭКРАНА) --- */
+/* --- КОНФЕТТИ (БЕЗ "МАГНИТА") --- */
 #confetti-container {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -438,7 +438,7 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     background-color: #f00;
     opacity: 0;
     transform: translateY(0);
-    animation: fall 1.2s linear forwards; /* Скорость не трогаем (1.2с) */
+    animation: fall 1.2s linear forwards; 
 }
 
 @keyframes fall {
@@ -446,18 +446,16 @@ img[alt="bomb"] { mix-blend-mode: screen; }
         transform: translateY(-10vh) rotate(0deg); 
         opacity: 1; 
     }
-    50% { 
-        transform: translateY(35vh) rotate(360deg); 
+    70% { 
+        transform: translateY(70vh) rotate(500deg); 
         opacity: 1; 
     }
-    75% { 
-        /* Достигаем 3/4 экрана (75vh) */
-        transform: translateY(75vh) rotate(540deg); 
-        opacity: 0; /* Полностью исчезает */
+    90% { 
+        transform: translateY(90vh) rotate(650deg); 
+        opacity: 0; /* Исчезает на лету */
     }
     100% { 
-        /* Дальше не движется, просто остается невидимым */
-        transform: translateY(75vh) rotate(540deg); 
-        opacity: 0; 
+        transform: translateY(110vh) rotate(720deg); 
+        opacity: 0; /* Долетает до низа невидимым, чтобы не было "магнита" */
     }
 }
