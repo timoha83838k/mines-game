@@ -422,11 +422,11 @@ img[alt="bomb"] { mix-blend-mode: screen; }
 .modal-text p { margin-bottom: 8px; font-size: 13px; line-height: 1.4; color: var(--text-main); }
 .modal-text b { color: var(--neon-cyan); }
 
-/* --- КОНФЕТТИ --- */
+/* --- КОНФЕТТИ (ИСПАРЕНИЕ РАНЬШЕ) --- */
 #confetti-container {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none; /* Не мешает кликам */
+    pointer-events: none;
     z-index: 9999;
     overflow: hidden;
 }
@@ -438,10 +438,24 @@ img[alt="bomb"] { mix-blend-mode: screen; }
     background-color: #f00;
     opacity: 0;
     transform: translateY(0);
-    animation: fall 2s linear forwards;
+    animation: fall 1.2s linear forwards; /* Ускорили базовую длительность до 1.2с */
 }
 
 @keyframes fall {
-    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    0% { 
+        transform: translateY(-10vh) rotate(0deg); 
+        opacity: 1; 
+    }
+    60% { 
+        transform: translateY(50vh) rotate(360deg); 
+        opacity: 1; /* На 60% пути всё ещё видно */
+    }
+    80% {
+        transform: translateY(70vh) rotate(500deg);
+        opacity: 0.5; /* Начинает исчезать */
+    }
+    100% { 
+        transform: translateY(110vh) rotate(720deg); 
+        opacity: 0; /* Полностью исчезло */
+    }
 }
