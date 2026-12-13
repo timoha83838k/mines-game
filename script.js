@@ -68,6 +68,45 @@ function preloadImages() {
 }
 preloadImages();
 
+// --- ФУНКЦИЯ КОНФЕТТИ ---
+function launchConfetti() {
+    const container = document.getElementById('confetti-container');
+    const colors = ['#00E5FF', '#FFD54A', '#FF3B5C', '#B8D8FF', '#ffffff', '#a855f7'];
+    
+    // Создаем 50 частиц
+    for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.classList.add('confetti-piece');
+        
+        // Рандомные параметры
+        const left = Math.random() * 100; // от 0 до 100vw
+        const animDuration = 1.5 + Math.random() * 0.5; // от 1.5 до 2 секунд
+        const animDelay = Math.random() * 0.2; // небольшая задержка
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const width = 6 + Math.random() * 6; // от 6 до 12px
+        const height = 10 + Math.random() * 10; // от 10 до 20px
+        
+        piece.style.left = `${left}vw`;
+        piece.style.backgroundColor = color;
+        piece.style.width = `${width}px`;
+        piece.style.height = `${height}px`;
+        piece.style.animationDuration = `${animDuration}s`;
+        piece.style.animationDelay = `${animDelay}s`;
+        
+        // Скругление (чтобы были не только прямоугольники, но и кружки)
+        if (Math.random() > 0.5) {
+            piece.style.borderRadius = '50%';
+        }
+
+        container.appendChild(piece);
+
+        // Удаляем элемент после завершения анимации
+        setTimeout(() => {
+            piece.remove();
+        }, (animDuration + animDelay) * 1000);
+    }
+}
+
 // --- ПЕРЕКЛЮЧАТЕЛИ РЕЖИМОВ ---
 function switchToManual() {
     if (isGameActive) return;
@@ -110,7 +149,6 @@ function createGrid() {
         cell.dataset.index = i;
         cell.innerHTML = '<div class="content"></div>';
         cell.addEventListener('click', () => {
-            // Клик работает только в ручном режиме
             if (!isAutoMode) handleCellClick(cell, i);
         });
         gridEl.appendChild(cell);
@@ -237,17 +275,15 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// --- АВТО-ЛОГИКА (ИСПРАВЛЕНО) ---
+// --- АВТО-ЛОГИКА ---
 function autoPlayStep() {
     if (!isGameActive) {
         clearInterval(autoInterval);
         return;
     }
 
-    // Если открыто нужное количество звезд - останавливаемся
     if (safeCellsRevealed >= autoStopStars) {
         clearInterval(autoInterval);
-        // Эмулируем нажатие кнопки "Забрать"
         if (!mainBtn.classList.contains('cashout-disabled')) {
             mainBtn.click();
         }
@@ -263,7 +299,6 @@ function autoPlayStep() {
     const randomCell = closedCells[Math.floor(Math.random() * closedCells.length)];
     const index = parseInt(randomCell.dataset.index);
     
-    // Вызываем логику открытия напрямую
     openCell(randomCell, index);
 }
 
@@ -309,16 +344,12 @@ mainBtn.addEventListener('click', () => {
         
         generateMultiplierTrack();
         
-        // ========================================================
-        // АЛГОРИТМ ФИШЕРА-ЙЕТСА (РАВНОМЕРНОЕ РАСПРЕДЕЛЕНИЕ МИН)
-        // ========================================================
         let allIndices = Array.from({length: GRID_SIZE}, (_, i) => i);
         for (let i = allIndices.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
         }
         minesLocations = allIndices.slice(0, minesCount);
-        // ========================================================
 
         mainBtn.classList.remove('cashout-active');
         mainBtn.classList.add('cashout-disabled');
@@ -326,7 +357,6 @@ mainBtn.addEventListener('click', () => {
         
         multiplierTrack.scrollLeft = 0;
 
-        // Запуск авто-режима
         if (isAutoMode) {
             autoInterval = setInterval(autoPlayStep, 300);
         }
@@ -345,6 +375,9 @@ mainBtn.addEventListener('click', () => {
         const winAmount = currentBet * currentMultiplier;
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
+
+        // ЗАПУСК КОНФЕТТИ ПРИ ВЫИГРЫШЕ (ЗАБРАЛ САМ)
+        launchConfetti();
         
         isGameActive = false;
         mainBtn.classList.remove('cashout-active');
@@ -380,11 +413,10 @@ function handleCellClick(cell, index) {
     openCell(cell, index);
 }
 
-// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ (ОБЩАЯ) ---
+// --- ЛОГИКА ОТКРЫТИЯ ЯЧЕЙКИ ---
 function openCell(cell, index) {
     if (!isGameActive || isAnimating || cell.classList.contains('revealed')) return;
 
-    // Логика демо-режима (подкрутка)
     if (isDemoMode && minesLocations.includes(index)) {
         if (Math.random() < 0.50) { 
             let newMineIndex = -1;
@@ -476,6 +508,9 @@ function gameOver(isWin) {
         const winAmount = currentBet * currentMultiplier;
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
+        
+        // ЗАПУСК КОНФЕТТИ ПРИ ВЫИГРЫШЕ (ОТКРЫЛ ВСЕ ПОЛЕ)
+        launchConfetti();
     }
     
     updateMainButtonText();
