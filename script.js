@@ -72,6 +72,39 @@ const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon"
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
+// --- ПОЛУЧЕНИЕ ДАННЫХ ИЗ TELEGRAM ---
+function initTelegramUser() {
+    try {
+        const tg = window.Telegram.WebApp;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            
+            // Имя (first_name или username)
+            const displayName = user.first_name || user.username || 'Игрок';
+            document.getElementById('profileName').textContent = displayName;
+            
+            // Аватарка (photo_url)
+            const photoUrl = user.photo_url;
+            if (photoUrl) {
+                const headerAvatar = document.getElementById('headerAvatar');
+                const headerPlaceholder = document.getElementById('headerAvatarPlaceholder');
+                headerAvatar.src = photoUrl;
+                headerAvatar.style.display = 'block';
+                headerPlaceholder.style.display = 'none';
+                
+                const profileAvatar = document.getElementById('profileAvatar');
+                const profilePlaceholder = document.getElementById('profileAvatarPlaceholder');
+                profileAvatar.src = photoUrl;
+                profileAvatar.style.display = 'block';
+                profilePlaceholder.style.display = 'none';
+            }
+        }
+    } catch (e) {
+        console.log('Telegram WebApp не доступен');
+    }
+}
+initTelegramUser();
+
 // --- АУДИО СИСТЕМА (Web Audio API) ---
 async function initAudio() {
     if (audioCtx) return;
@@ -96,7 +129,6 @@ async function initAudio() {
     ]);
 }
 
-// Разблокировка аудио при первом клике
 document.addEventListener('click', () => {
     if (!audioCtx) {
         initAudio();
@@ -105,17 +137,15 @@ document.addEventListener('click', () => {
     }
 }, { once: true });
 
-// Воспроизведение звука
 function playSound(key) {
     if (!soundEnabled || !audioCtx || !audioBuffers[key]) return;
     
     const source = audioCtx.createBufferSource();
     source.buffer = audioBuffers[key];
     
-    // УМЕНЬШАЕМ ГРОМКОСТЬ ЗВУКА КЛИКА НА 50%
     if (key === 'click') {
         const gainNode = audioCtx.createGain();
-        gainNode.gain.value = 0.5; // 50% громкости
+        gainNode.gain.value = 0.5;
         source.connect(gainNode);
         gainNode.connect(audioCtx.destination);
     } else {
