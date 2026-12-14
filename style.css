@@ -32,22 +32,23 @@ body {
     color: var(--text-main);
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start; /* Изменили с center на flex-start, чтобы скролл был сверху */
     height: 100dvh;
     width: 100vw;
-    overflow: hidden;
+    overflow-y: auto; /* Разрешили вертикальный скролл */
+    overflow-x: hidden;
     padding: 8px;
+    -webkit-overflow-scrolling: touch; /* Плавный скролл на iOS */
 }
 
 .app-container {
     width: 100%;
     max-width: 420px;
-    height: 100%;
-    max-height: 850px;
+    min-height: 100%; /* Гарантируем, что контейнер не сожмется */
     display: flex;
     flex-direction: column;
     gap: 8px;
-    touch-action: none;
+    touch-action: pan-y; /* Разрешаем вертикальные жесты */
 }
 
 /* --- Верхняя панель --- */
