@@ -76,10 +76,8 @@ const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.0
 async function initAudio() {
     if (audioCtx) return;
     
-    // Создаем контекст (браузеры разрешают это только после клика)
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     
-    // Загружаем и декодируем звуки в память
     const loadSound = async (url, key) => {
         try {
             const response = await fetch(url);
@@ -113,13 +111,23 @@ function playSound(key) {
     
     const source = audioCtx.createBufferSource();
     source.buffer = audioBuffers[key];
-    source.connect(audioCtx.destination);
+    
+    // УМЕНЬШАЕМ ГРОМКОСТЬ ЗВУКА КЛИКА НА 50%
+    if (key === 'click') {
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.5; // 50% громкости
+        source.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+    } else {
+        source.connect(audioCtx.destination);
+    }
+    
     source.start(0);
 }
 
 // --- ПЕРЕКЛЮЧАТЕЛЬ ЗВУКА ---
 soundToggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation(); // Чтобы не срабатывал общий клик
+    e.stopPropagation();
     soundEnabled = !soundEnabled;
     if (soundEnabled) {
         soundToggleBtn.classList.remove('muted');
@@ -468,7 +476,6 @@ mainBtn.addEventListener('click', () => {
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
 
-        // ЗВУК ВЫИГРЫША
         playSound('win');
         launchConfetti();
         
@@ -541,7 +548,6 @@ function openCell(cell, index) {
         cell.classList.add('mine-bg', 'blast'); 
         content.innerHTML = MINE_IMG;
         
-        // ЗВУК ВЗРЫВА
         playSound('boom');
 
         gridEl.classList.add('shake-effect');
@@ -552,7 +558,6 @@ function openCell(cell, index) {
         cell.classList.add('gem-bg');
         content.innerHTML = GEM_IMG;
 
-        // ЗВУК КЛИКА
         playSound('click');
 
         safeCellsRevealed++;
@@ -617,7 +622,6 @@ function gameOver(isWin) {
         if (isDemoMode) { demoBalance += winAmount; } else { balance += winAmount; }
         updateBalance();
         
-        // ЗВУК ВЫИГРЫША
         playSound('win');
         launchConfetti();
     }
