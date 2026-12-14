@@ -79,11 +79,9 @@ function initTelegramUser() {
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
             const user = tg.initDataUnsafe.user;
             
-            // Имя (first_name или username)
             const displayName = user.first_name || user.username || 'Игрок';
             document.getElementById('profileName').textContent = displayName;
             
-            // Аватарка (photo_url)
             const photoUrl = user.photo_url;
             if (photoUrl) {
                 const headerAvatar = document.getElementById('headerAvatar');
