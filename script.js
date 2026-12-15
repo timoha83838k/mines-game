@@ -17,7 +17,7 @@ try {
 // Константы
 const GRID_SIZE = 25;
 const MIN_BET = 4;
-let balance = 6357; 
+let balance = 0; 
 let currentBet = MIN_BET;
 let minesCount = 3;
 let isGameActive = false;
@@ -37,6 +37,8 @@ let autoInterval = null;
 let soundEnabled = true;
 let audioCtx = null;
 let audioBuffers = {};
+
+const BACKEND_URL = 'https://mines-backend-elz7.onrender.com';
 
 const gridEl = document.getElementById('grid');
 const balanceEl = document.getElementById('balance');
@@ -94,12 +96,15 @@ const SHOP_URL = 'https://telegram.me/Burger_Stars_bot?start=r5872065756';
 const GAME_BOT_URL = 'https://t.me/star_mines_bot';
 const ADMIN_URL = 'https://t.me/Chikotiliks0n';
 
+let userId = 'guest';
+
 // TELEGRAM
 function initTelegramUser() {
     try {
         const tg = window.Telegram.WebApp;
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
             const user = tg.initDataUnsafe.user;
+            userId = String(user.id);
             document.getElementById('profileName').textContent = user.first_name || user.username || 'Игрок';
             const photoUrl = user.photo_url;
             if (photoUrl) {
@@ -119,6 +124,19 @@ function initTelegramUser() {
     } catch (e) {}
 }
 initTelegramUser();
+
+// ЗАГРУЗКА БАЛАНСА С СЕРВЕРА
+async function loadBalance() {
+    try {
+        const res = await fetch(`${BACKEND_URL}/balance/${userId}`);
+        const data = await res.json();
+        balance = data.balance;
+        updateBalance();
+    } catch (e) {
+        console.error('Ошибка загрузки баланса', e);
+    }
+}
+loadBalance();
 
 // АУДИО
 async function initAudio() {
@@ -197,7 +215,7 @@ copyRefBtn.addEventListener('click', () => {
     }
 });
 
-// БОНУС 3 ⭐
+// БОНУС
 const BONUS_COOLDOWN = 12 * 60 * 60 * 1000;
 const BONUS_AMOUNT = 3;
 
@@ -234,17 +252,27 @@ function updateBonusTimer() {
 }
 setInterval(() => { if (profileModal.style.display === 'flex') updateBonusTimer(); }, 1000);
 
-claimBonusBtn.addEventListener('click', () => {
+claimBonusBtn.addEventListener('click', async () => {
     if (!canClaimBonus()) return;
-    balance += BONUS_AMOUNT;
-    updateBalance();
-    profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
-    setLastBonusTime(Date.now());
-    bonusCard.classList.add('claiming');
-    setTimeout(() => bonusCard.classList.remove('claiming'), 600);
-    playSound('win');
-    launchConfetti();
-    updateBonusTimer();
+    try {
+        const res = await fetch(`${BACKEND_URL}/win`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, amount: BONUS_AMOUNT })
+        });
+        const data = await res.json();
+        balance = data.balance;
+        updateBalance();
+        profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
+        setLastBonusTime(Date.now());
+        bonusCard.classList.add('claiming');
+        setTimeout(() => bonusCard.classList.remove('claiming'), 600);
+        playSound('win');
+        launchConfetti();
+        updateBonusTimer();
+    } catch (e) {
+        alert('Ошибка начисления бонуса');
+    }
 });
 
 // КОНФЕТТИ
@@ -334,12 +362,10 @@ depositSendBtn.addEventListener('click', () => {
 });
 
 depositPaidBtn.addEventListener('click', () => {
-    let userId = 'unknown';
     let userName = 'Игрок';
     try {
         const tg = window.Telegram.WebApp;
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            userId = tg.initDataUnsafe.user.id || 'unknown';
             userName = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
         }
     } catch (e) {}
@@ -361,7 +387,7 @@ closeWithdrawBtn.addEventListener('click', () => { withdrawModal.style.display =
 withdrawModal.addEventListener('click', (e) => { if (e.target === withdrawModal) withdrawModal.style.display = 'none'; });
 
 document.querySelectorAll('[data-withdraw]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
         const amount = parseInt(btn.getAttribute('data-withdraw'), 10);
         if (isDemoMode) {
             alert('Вывод доступен только для реального баланса.');
@@ -371,15 +397,25 @@ document.querySelectorAll('[data-withdraw]').forEach(btn => {
             alert(`Недостаточно средств. Нужно ${amount} ⭐, у вас ${Math.floor(balance)} ⭐.`);
             return;
         }
-        balance -= amount;
-        updateBalance();
-        profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
-        let userId = 'unknown';
+        try {
+            const res = await fetch(`${BACKEND_URL}/bet`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, amount })
+            });
+            const data = await res.json();
+            if (!res.ok) { alert(data.error || 'Ошибка'); return; }
+            balance = data.balance;
+            updateBalance();
+            profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
+        } catch (e) {
+            alert('Ошибка при списании');
+            return;
+        }
         let userName = 'Игрок';
         try {
             const tg = window.Telegram.WebApp;
             if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                userId = tg.initDataUnsafe.user.id || 'unknown';
                 userName = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
             }
         } catch (e) {}
@@ -507,14 +543,12 @@ function autoPlayStep() {
     openCell(randomCell, parseInt(randomCell.dataset.index));
 }
 
-mainBtn.addEventListener('click', () => {
+mainBtn.addEventListener('click', async () => {
     if (isAnimating) return;
 
     if (!isGameActive) {
         currentBet = parseFloat(betInput.value);
-        const currentBal = isDemoMode ? demoBalance : balance;
         if (isNaN(currentBet) || currentBet < MIN_BET) { alert(`Минимальная ставка ${MIN_BET}!`); return; }
-        if (currentBet > currentBal) { alert("Недостаточно средств!"); return; }
 
         if (isAutoMode) {
             minesCount = parseInt(document.getElementById('autoMinesInput').value);
@@ -528,7 +562,24 @@ mainBtn.addEventListener('click', () => {
             totalSafeCells = GRID_SIZE - minesCount;
         }
 
-        if (isDemoMode) demoBalance -= currentBet; else balance -= currentBet;
+        if (isDemoMode) {
+            if (currentBet > demoBalance) { alert("Недостаточно средств в демо!"); return; }
+            demoBalance -= currentBet;
+        } else {
+            try {
+                const res = await fetch(`${BACKEND_URL}/bet`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, amount: currentBet })
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || 'Недостаточно средств'); return; }
+                balance = data.balance;
+            } catch (e) {
+                alert('Ошибка связи с сервером');
+                return;
+            }
+        }
         updateBalance();
         
         createGrid();
@@ -555,7 +606,21 @@ mainBtn.addEventListener('click', () => {
         if (isAutoMode) { clearInterval(autoInterval); autoInterval = null; }
         isAnimating = true;
         const winAmount = currentBet * currentMultiplier;
-        if (isDemoMode) demoBalance += winAmount; else balance += winAmount;
+        if (isDemoMode) {
+            demoBalance += winAmount;
+        } else {
+            try {
+                const res = await fetch(`${BACKEND_URL}/win`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, amount: winAmount })
+                });
+                const data = await res.json();
+                balance = data.balance;
+            } catch (e) {
+                console.error(e);
+            }
+        }
         updateBalance();
         playSound('win');
         launchConfetti();
@@ -667,8 +732,19 @@ function gameOver(isWin) {
 
     if (isWin) {
         const winAmount = currentBet * currentMultiplier;
-        if (isDemoMode) demoBalance += winAmount; else balance += winAmount;
-        updateBalance();
+        if (isDemoMode) {
+            demoBalance += winAmount;
+            updateBalance();
+        } else {
+            fetch(`${BACKEND_URL}/win`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, amount: winAmount })
+            }).then(r => r.json()).then(data => {
+                balance = data.balance;
+                updateBalance();
+            }).catch(e => console.error(e));
+        }
         playSound('win');
         launchConfetti();
     }
