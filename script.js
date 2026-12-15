@@ -4,6 +4,16 @@ document.addEventListener('copy', event => event.preventDefault());
 document.addEventListener('cut', event => event.preventDefault());
 document.addEventListener('selectstart', event => event.preventDefault());
 
+// --- РАЗВОРОТ НА ВЕСЬ ЭКРАН ---
+try {
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.expand();
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.setHeaderColor('#06152A');
+        window.Telegram.WebApp.setBackgroundColor('#06152A');
+    }
+} catch (e) {}
+
 // Константы
 const GRID_SIZE = 25;
 const MIN_BET = 4;
@@ -210,7 +220,7 @@ setInterval(() => { if (profileModal.style.display === 'flex') updateBonusTimer(
 
 claimBonusBtn.addEventListener('click', () => {
     if (!canClaimBonus()) return;
-    balance += BONUS_AMOUNT; // НАЧИСЛЕНИЕ +3
+    balance += BONUS_AMOUNT;
     updateBalance();
     profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
     setLastBonusTime(Date.now());
