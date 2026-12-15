@@ -6,7 +6,7 @@ document.addEventListener('selectstart', event => event.preventDefault());
 
 // Константы
 const GRID_SIZE = 25;
-const MIN_BET = 4; // Мин. ставка
+const MIN_BET = 4;
 let balance = 6357; 
 let currentBet = MIN_BET;
 let minesCount = 3;
@@ -18,21 +18,16 @@ let currentMultiplier = 1.00;
 let isAnimating = false;
 const MAX_MULTIPLIER = 1000; 
 
-// Демо
 let isDemoMode = false;
 let demoBalance = 10000;
-
-// Авто
 let isAutoMode = false;
 let autoStopStars = 3; 
 let autoInterval = null;
 
-// Звуки
 let soundEnabled = true;
 let audioCtx = null;
 let audioBuffers = {};
 
-// DOM
 const gridEl = document.getElementById('grid');
 const balanceEl = document.getElementById('balance');
 const betInput = document.getElementById('betInput');
@@ -44,7 +39,6 @@ const tabMain = document.getElementById('tabMain');
 const tabDemo = document.getElementById('tabDemo');
 const soundToggleBtn = document.getElementById('soundToggleBtn');
 
-// Профиль
 const profileBtn = document.getElementById('profileBtn');
 const profileModal = document.getElementById('profileModal');
 const closeProfileBtn = document.getElementById('closeProfileBtn');
@@ -52,12 +46,10 @@ const profileBalanceEl = document.getElementById('profileBalance');
 const copyRefBtn = document.getElementById('copyRefBtn');
 const refLinkInput = document.getElementById('refLinkInput');
 
-// Бонус
 const claimBonusBtn = document.getElementById('claimBonusBtn');
 const bonusTimerText = document.getElementById('bonusTimerText');
 const bonusCard = document.querySelector('.bonus-card');
 
-// Переключатели
 const manualControls = document.getElementById('manualControls');
 const autoControls = document.getElementById('autoControls');
 const modeManual = document.getElementById('modeManual');
@@ -65,7 +57,6 @@ const modeAuto = document.getElementById('modeAuto');
 const modeManual2 = document.getElementById('modeManual2');
 const modeAuto2 = document.getElementById('modeAuto2');
 
-// Модалки
 const questionBtn = document.getElementById('questionBtn');
 const rulesModal = document.getElementById('rulesModal');
 const closeRulesBtn = document.getElementById('closeRulesBtn');
@@ -73,12 +64,11 @@ const shieldBtn = document.getElementById('shieldBtn');
 const fairModal = document.getElementById('fairModal');
 const closeFairBtn = document.getElementById('closeFairBtn');
 
-// Иконки
 const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
-// --- TELEGRAM ---
+// TELEGRAM
 function initTelegramUser() {
     try {
         const tg = window.Telegram.WebApp;
@@ -104,7 +94,7 @@ function initTelegramUser() {
 }
 initTelegramUser();
 
-// --- АУДИО ---
+// АУДИО
 async function initAudio() {
     if (audioCtx) return;
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -142,7 +132,7 @@ function playSound(key) {
     source.start(0);
 }
 
-// --- ЗВУК ВКЛ/ВЫКЛ ---
+// ЗВУК
 soundToggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     soundEnabled = !soundEnabled;
@@ -155,7 +145,7 @@ soundToggleBtn.addEventListener('click', (e) => {
     }
 });
 
-// --- ПРОФИЛЬ ---
+// ПРОФИЛЬ
 profileBtn.addEventListener('click', () => {
     profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
     profileModal.style.display = 'flex';
@@ -164,7 +154,7 @@ profileBtn.addEventListener('click', () => {
 closeProfileBtn.addEventListener('click', () => { profileModal.style.display = 'none'; });
 profileModal.addEventListener('click', (e) => { if (e.target === profileModal) profileModal.style.display = 'none'; });
 
-// --- РЕФ ССЫЛКА (С ТЕКСТОМ) ---
+// РЕФ
 copyRefBtn.addEventListener('click', () => {
     const link = refLinkInput.value;
     const shareText = `Привет! Пару минут назад поднял 400 звезд в этом боте⭐️: ${link}`;
@@ -172,9 +162,7 @@ copyRefBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(shareText).then(() => {
             copyRefBtn.textContent = 'Скопировано!';
             setTimeout(() => { copyRefBtn.textContent = 'Поделиться'; }, 1500);
-        }).catch(() => {
-            alert('Не удалось скопировать.');
-        });
+        }).catch(() => alert('Не удалось скопировать.'));
     } else {
         refLinkInput.select();
         document.execCommand('copy');
@@ -183,8 +171,8 @@ copyRefBtn.addEventListener('click', () => {
     }
 });
 
-// --- БОНУС 3 ⭐ КАЖДЫЕ 12 ЧАСОВ ---
-const BONUS_COOLDOWN = 12 * 60 * 60 * 1000; // 12 часов
+// БОНУС 3 ⭐
+const BONUS_COOLDOWN = 12 * 60 * 60 * 1000;
 const BONUS_AMOUNT = 3;
 
 function getLastBonusTime() {
@@ -194,8 +182,7 @@ function setLastBonusTime(t) {
     localStorage.setItem('lastBonusTime', t.toString());
 }
 function canClaimBonus() {
-    const last = getLastBonusTime();
-    return Date.now() - last >= BONUS_COOLDOWN;
+    return Date.now() - getLastBonusTime() >= BONUS_COOLDOWN;
 }
 function formatRemaining(ms) {
     const totalSec = Math.ceil(ms / 1000);
@@ -223,11 +210,10 @@ setInterval(() => { if (profileModal.style.display === 'flex') updateBonusTimer(
 
 claimBonusBtn.addEventListener('click', () => {
     if (!canClaimBonus()) return;
-    balance += BONUS_AMOUNT;
+    balance += BONUS_AMOUNT; // НАЧИСЛЕНИЕ +3
     updateBalance();
     profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
     setLastBonusTime(Date.now());
-    // Анимация
     bonusCard.classList.add('claiming');
     setTimeout(() => bonusCard.classList.remove('claiming'), 600);
     playSound('win');
@@ -235,7 +221,7 @@ claimBonusBtn.addEventListener('click', () => {
     updateBonusTimer();
 });
 
-// --- ФУНКЦИЯ КОНФЕТТИ ---
+// КОНФЕТТИ
 function launchConfetti() {
     const container = document.getElementById('confetti-container');
     const colors = ['#00E5FF', '#FFD54A', '#FF3B5C', '#B8D8FF', '#ffffff', '#a855f7'];
@@ -260,13 +246,11 @@ function launchConfetti() {
     }
 }
 
-// --- ТРЯСКА ---
 function shakeButton() {
     mainBtn.classList.add('shake');
     setTimeout(() => mainBtn.classList.remove('shake'), 400);
 }
 
-// --- РЕЖИМЫ ---
 function switchToManual() {
     if (isGameActive) return;
     isAutoMode = false;
@@ -288,7 +272,6 @@ modeManual2.addEventListener('click', switchToManual);
 modeAuto.addEventListener('click', switchToAuto);
 modeAuto2.addEventListener('click', switchToAuto);
 
-// --- МОДАЛКИ ---
 questionBtn.addEventListener('click', () => { rulesModal.style.display = 'flex'; });
 closeRulesBtn.addEventListener('click', () => { rulesModal.style.display = 'none'; });
 shieldBtn.addEventListener('click', () => { fairModal.style.display = 'flex'; });
@@ -296,7 +279,6 @@ closeFairBtn.addEventListener('click', () => { fairModal.style.display = 'none';
 rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) rulesModal.style.display = 'none'; });
 fairModal.addEventListener('click', (e) => { if (e.target === fairModal) fairModal.style.display = 'none'; });
 
-// --- ПОЛЕ ---
 function createGrid() {
     gridEl.innerHTML = '';
     for (let i = 0; i < GRID_SIZE; i++) {
@@ -357,7 +339,6 @@ document.getElementById('plusMine').addEventListener('click', () => {
     generateMultiplierTrack();
 });
 
-// --- ЛЕНТА ---
 function generateMultiplierTrack() {
     multiplierTrack.innerHTML = '';
     let currentM = 1.00;
@@ -395,7 +376,6 @@ function updateMainButtonText() {
     mainBtn.textContent = `Забрать ${winAmount.toFixed(2)}`;
 }
 
-// --- АВТО ---
 function autoPlayStep() {
     if (!isGameActive) { clearInterval(autoInterval); return; }
     if (safeCellsRevealed >= autoStopStars) {
@@ -409,7 +389,6 @@ function autoPlayStep() {
     openCell(randomCell, parseInt(randomCell.dataset.index));
 }
 
-// --- СТАРТ / ЗАБРАТЬ ---
 mainBtn.addEventListener('click', () => {
     if (isAnimating) return;
 
@@ -489,7 +468,6 @@ mainBtn.addEventListener('click', () => {
     }
 });
 
-// --- КЛИК ---
 function handleCellClick(cell, index) {
     if (!isGameActive) { shakeButton(); return; }
     if (isAnimating || cell.classList.contains('revealed')) return;
@@ -548,7 +526,6 @@ function openCell(cell, index) {
     }
 }
 
-// --- КОНЕЦ ИГРЫ ---
 function gameOver(isWin) {
     if (isAnimating) return;
     isAnimating = true;
@@ -586,7 +563,6 @@ function gameOver(isWin) {
     }, 1500);
 }
 
-// --- ИНИЦИАЛИЗАЦИЯ ---
 createGrid();
 updateBalance();
 generateMultiplierTrack();
