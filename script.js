@@ -378,7 +378,7 @@ depositPaidBtn.addEventListener('click', () => {
     }
 });
 
-// ВЫВОД (выбор суммы 250/300/400/500)
+// ВЫВОД (выбор суммы 250/300/400/500) — с антиминусом через /withdraw
 profileWithdrawBtn.addEventListener('click', () => {
     profileModal.style.display = 'none';
     withdrawModal.style.display = 'flex';
@@ -398,13 +398,13 @@ document.querySelectorAll('[data-withdraw]').forEach(btn => {
             return;
         }
         try {
-            const res = await fetch(`${BACKEND_URL}/bet`, {
+            const res = await fetch(`${BACKEND_URL}/withdraw`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId, amount })
             });
             const data = await res.json();
-            if (!res.ok) { alert(data.error || 'Ошибка'); return; }
+            if (!res.ok) { alert(data.error || 'Ошибка вывода'); return; }
             balance = data.balance;
             updateBalance();
             profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
