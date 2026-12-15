@@ -163,6 +163,23 @@
     </div>
 </div>
 
+<!-- ВЫВОД -->
+<div class="modal-overlay" id="withdrawModal">
+    <div class="modal-content">
+        <h2>Вывод звёзд</h2>
+        <div class="modal-text">
+            <p>Выберите сумму для вывода. Минимум — <b>250 ⭐</b>. После выбора сумма спишется с баланса, а заявка уйдёт администратору.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+            <button class="action-btn btn-main" data-withdraw="250" style="margin: 0;">250 ⭐</button>
+            <button class="action-btn btn-main" data-withdraw="300" style="margin: 0;">300 ⭐</button>
+            <button class="action-btn btn-main" data-withdraw="400" style="margin: 0;">400 ⭐</button>
+            <button class="action-btn btn-main" data-withdraw="500" style="margin: 0;">500 ⭐</button>
+        </div>
+        <button class="action-btn btn-main" id="closeWithdrawBtn" style="margin-top: 12px; background: transparent; color: var(--text-muted); box-shadow: none; font-size: 13px;">Закрыть</button>
+    </div>
+</div>
+
 <!-- ПРАВИЛА -->
 <div class="modal-overlay" id="rulesModal">
     <div class="modal-content">
