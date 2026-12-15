@@ -74,9 +74,23 @@ const shieldBtn = document.getElementById('shieldBtn');
 const fairModal = document.getElementById('fairModal');
 const closeFairBtn = document.getElementById('closeFairBtn');
 
+// НОВОЕ: пополнение
+const depositBtn = document.getElementById('depositBtn');
+const profileDepositBtn = document.getElementById('profileDepositBtn');
+const depositModal = document.getElementById('depositModal');
+const closeDepositBtn = document.getElementById('closeDepositBtn');
+const depositBuyBtn = document.getElementById('depositBuyBtn');
+const depositSendBtn = document.getElementById('depositSendBtn');
+const depositPaidBtn = document.getElementById('depositPaidBtn');
+
 const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+
+// ССЫЛКИ
+const SHOP_URL = 'https://telegram.me/Burger_Stars_bot?start=r5872065756';
+const GAME_BOT_URL = 'https://t.me/star_mines_bot';
+const ADMIN_URL = 'https://t.me/Chikotiliks0n';
 
 // TELEGRAM
 function initTelegramUser() {
@@ -289,6 +303,54 @@ closeFairBtn.addEventListener('click', () => { fairModal.style.display = 'none';
 rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) rulesModal.style.display = 'none'; });
 fairModal.addEventListener('click', (e) => { if (e.target === fairModal) fairModal.style.display = 'none'; });
 
+// НОВОЕ: ПОПОЛНЕНИЕ
+function openDepositModal() {
+    depositModal.style.display = 'flex';
+}
+depositBtn.addEventListener('click', openDepositModal);
+profileDepositBtn.addEventListener('click', () => {
+    profileModal.style.display = 'none';
+    openDepositModal();
+});
+closeDepositBtn.addEventListener('click', () => { depositModal.style.display = 'none'; });
+depositModal.addEventListener('click', (e) => { if (e.target === depositModal) depositModal.style.display = 'none'; });
+
+depositBuyBtn.addEventListener('click', () => {
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.openTelegramLink(SHOP_URL);
+    } else {
+        window.open(SHOP_URL, '_blank');
+    }
+});
+
+depositSendBtn.addEventListener('click', () => {
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.openTelegramLink(GAME_BOT_URL);
+    } else {
+        window.open(GAME_BOT_URL, '_blank');
+    }
+});
+
+depositPaidBtn.addEventListener('click', () => {
+    let userId = 'unknown';
+    let userName = 'Игрок';
+    try {
+        const tg = window.Telegram.WebApp;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            userId = tg.initDataUnsafe.user.id || 'unknown';
+            userName = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
+        }
+    } catch (e) {}
+    const text = encodeURIComponent(`Здравствуйте! Я оплатил(а) звёзды в игре Mines.\nМой ID: ${userId}\nМой ник: @${userName}\nПрошу зачислить баланс.`);
+    const url = `${ADMIN_URL}?text=${text}`;
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.openTelegramLink(url);
+    } else {
+        window.open(url, '_blank');
+    }
+});
+
+// ИГРА
 function createGrid() {
     gridEl.innerHTML = '';
     for (let i = 0; i < GRID_SIZE; i++) {
