@@ -83,6 +83,8 @@ const depositSendBtn = document.getElementById('depositSendBtn');
 const depositPaidBtn = document.getElementById('depositPaidBtn');
 
 const profileWithdrawBtn = document.getElementById('profileWithdrawBtn');
+const withdrawModal = document.getElementById('withdrawModal');
+const closeWithdrawBtn = document.getElementById('closeWithdrawBtn');
 
 const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
@@ -350,33 +352,48 @@ depositPaidBtn.addEventListener('click', () => {
     }
 });
 
-// ВЫВОД (Вариант 2: заявка в чат)
+// ВЫВОД (выбор суммы 250/300/400/500)
 profileWithdrawBtn.addEventListener('click', () => {
-    if (isDemoMode) {
-        alert('Вывод доступен только для реального баланса.');
-        return;
-    }
-    if (balance < 50) {
-        alert('Минимальная сумма вывода — 50 ⭐');
-        return;
-    }
-    let userId = 'unknown';
-    let userName = 'Игрок';
-    try {
-        const tg = window.Telegram.WebApp;
-        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            userId = tg.initDataUnsafe.user.id || 'unknown';
-            userName = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
-        }
-    } catch (e) {}
-    const text = encodeURIComponent(`Здравствуйте! Я хочу вывести звёзды из игры Mines.\nМой баланс: ${Math.floor(balance)} ⭐\nМой ID: ${userId}\nМой ник: @${userName}\nПрошу помочь с выводом.`);
-    const url = `${ADMIN_URL}?text=${text}`;
     profileModal.style.display = 'none';
-    if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.openTelegramLink(url);
-    } else {
-        window.open(url, '_blank');
-    }
+    withdrawModal.style.display = 'flex';
+});
+closeWithdrawBtn.addEventListener('click', () => { withdrawModal.style.display = 'none'; });
+withdrawModal.addEventListener('click', (e) => { if (e.target === withdrawModal) withdrawModal.style.display = 'none'; });
+
+document.querySelectorAll('[data-withdraw]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const amount = parseInt(btn.getAttribute('data-withdraw'), 10);
+        if (isDemoMode) {
+            alert('Вывод доступен только для реального баланса.');
+            return;
+        }
+        if (balance < amount) {
+            alert(`Недостаточно средств. Нужно ${amount} ⭐, у вас ${Math.floor(balance)} ⭐.`);
+            return;
+        }
+        balance -= amount;
+        updateBalance();
+        profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
+        let userId = 'unknown';
+        let userName = 'Игрок';
+        try {
+            const tg = window.Telegram.WebApp;
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                userId = tg.initDataUnsafe.user.id || 'unknown';
+                userName = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
+            }
+        } catch (e) {}
+        const text = encodeURIComponent(`Здравствуйте! Я хочу вывести звёзды из игры Mines.\nСумма вывода: ${amount} ⭐\nМой ID: ${userId}\nМой ник: @${userName}\nПрошу помочь с выводом.`);
+        const url = `${ADMIN_URL}?text=${text}`;
+        withdrawModal.style.display = 'none';
+        playSound('win');
+        launchConfetti();
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.openTelegramLink(url);
+        } else {
+            window.open(url, '_blank');
+        }
+    });
 });
 
 // ИГРА
