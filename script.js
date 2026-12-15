@@ -74,7 +74,6 @@ const shieldBtn = document.getElementById('shieldBtn');
 const fairModal = document.getElementById('fairModal');
 const closeFairBtn = document.getElementById('closeFairBtn');
 
-// НОВОЕ: пополнение
 const depositBtn = document.getElementById('depositBtn');
 const profileDepositBtn = document.getElementById('profileDepositBtn');
 const depositModal = document.getElementById('depositModal');
@@ -83,14 +82,19 @@ const depositBuyBtn = document.getElementById('depositBuyBtn');
 const depositSendBtn = document.getElementById('depositSendBtn');
 const depositPaidBtn = document.getElementById('depositPaidBtn');
 
+const profileWithdrawBtn = document.getElementById('profileWithdrawBtn');
+const withdrawModal = document.getElementById('withdrawModal');
+const closeWithdrawBtn = document.getElementById('closeWithdrawBtn');
+const giftsContainer = document.getElementById('giftsContainer');
+
 const GEM_IMG = `<img src="IMG_0802-no-bg-HD-carve.photos.png" class="game-icon" alt="star">`;
 const MINE_IMG = `<img src="IMG_0808.png" class="game-icon" alt="bomb">`;
 const STAR_SVG = `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
 
-// ССЫЛКИ
 const SHOP_URL = 'https://telegram.me/Burger_Stars_bot?start=r5872065756';
 const GAME_BOT_URL = 'https://t.me/star_mines_bot';
 const ADMIN_URL = 'https://t.me/Chikotiliks0n';
+const BACKEND_URL = 'https://mines-backend-elz7.onrender.com';
 
 // TELEGRAM
 function initTelegramUser() {
@@ -303,7 +307,7 @@ closeFairBtn.addEventListener('click', () => { fairModal.style.display = 'none';
 rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) rulesModal.style.display = 'none'; });
 fairModal.addEventListener('click', (e) => { if (e.target === fairModal) fairModal.style.display = 'none'; });
 
-// НОВОЕ: ПОПОЛНЕНИЕ
+// ПОПОЛНЕНИЕ
 function openDepositModal() {
     depositModal.style.display = 'flex';
 }
@@ -349,6 +353,80 @@ depositPaidBtn.addEventListener('click', () => {
         window.open(url, '_blank');
     }
 });
+
+// ВЫВОД ПОДАРКАМИ
+function getUserId() {
+    try {
+        const tg = window.Telegram.WebApp;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            return tg.initDataUnsafe.user.id || 'unknown';
+        }
+    } catch (e) {}
+    return 'unknown';
+}
+
+function openWithdrawModal() {
+    profileModal.style.display = 'none';
+    withdrawModal.style.display = 'flex';
+    loadGifts();
+}
+profileWithdrawBtn.addEventListener('click', openWithdrawModal);
+closeWithdrawBtn.addEventListener('click', () => { withdrawModal.style.display = 'none'; });
+withdrawModal.addEventListener('click', (e) => { if (e.target === withdrawModal) withdrawModal.style.display = 'none'; });
+
+async function loadGifts() {
+    giftsContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 13px;">Загрузка подарков...</p>';
+    try {
+        const response = await fetch(`${BACKEND_URL}/gifts`);
+        const data = await response.json();
+        if (!data.ok || !data.result || !data.result.gifts) {
+            throw new Error('No gifts');
+        }
+        const gifts = data.result.gifts;
+        giftsContainer.innerHTML = '';
+        gifts.forEach(gift => {
+            const emoji = (gift.sticker && gift.sticker.emoji) ? gift.sticker.emoji : '🎁';
+            const name = (gift.sticker && gift.sticker.set_name) ? gift.sticker.set_name : 'Подарок';
+            const price = gift.star_count || 0;
+            const item = document.createElement('div');
+            item.classList.add('gift-item');
+            item.innerHTML = `
+                <span class="gift-emoji">${emoji}</span>
+                <span class="gift-name">${name}</span>
+                <span class="gift-price">${price} ⭐</span>
+            `;
+            item.addEventListener('click', () => handleGiftSelect(gift, emoji, price));
+            giftsContainer.appendChild(item);
+        });
+    } catch (e) {
+        giftsContainer.innerHTML = '<p style="color: var(--red-mine); font-size: 13px;">Не удалось загрузить подарки. Попробуйте позже.</p>';
+    }
+}
+
+function handleGiftSelect(gift, emoji, price) {
+    if (price > balance) {
+        alert(`Недостаточно средств. Нужно ${price} ⭐, у вас ${Math.floor(balance)} ⭐.`);
+        return;
+    }
+    if (isDemoMode) {
+        alert('Вывод доступен только для реального баланса.');
+        return;
+    }
+    balance -= price;
+    updateBalance();
+    profileBalanceEl.textContent = balance.toLocaleString('ru-RU').replace(',', '.');
+    const userId = getUserId();
+    const text = encodeURIComponent(`Здравствуйте! Я хочу вывести подарок:\n${emoji} ${gift.sticker?.set_name || 'Подарок'}\nЦена: ${price} ⭐\nМой ID: ${userId}\nПрошу отправить подарок.`);
+    const url = `${ADMIN_URL}?text=${text}`;
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.openTelegramLink(url);
+    } else {
+        window.open(url, '_blank');
+    }
+    withdrawModal.style.display = 'none';
+    playSound('win');
+    launchConfetti();
+}
 
 // ИГРА
 function createGrid() {
