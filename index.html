@@ -22,7 +22,7 @@
             </div>
             <div class="demo-badge" id="demoBadge">ДЕМО</div>
         </div>
-        <button class="btn-deposit">Пополнить</button>
+        <button class="btn-deposit" id="depositBtn">Пополнить</button>
         <div class="avatar" id="profileBtn">
             <img id="headerAvatar" src="" alt="avatar" style="display: none;">
             <svg id="headerAvatarPlaceholder" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -106,8 +106,8 @@
 
         <div class="profile-card profile-actions-card">
             <div class="profile-actions">
-                <button class="btn-action-profile btn-blue">Пополнить</button>
-                <button class="btn-action-profile btn-gray">Вывести</button>
+                <button class="btn-action-profile btn-blue" id="profileDepositBtn">Пополнить</button>
+                <button class="btn-action-profile btn-gray" id="profileWithdrawBtn">Вывести</button>
             </div>
         </div>
 
@@ -150,6 +150,22 @@
         </div>
 
         <button class="btn-close-profile" id="closeProfileBtn">Закрыть</button>
+    </div>
+</div>
+
+<!-- ПОПОЛНЕНИЕ -->
+<div class="modal-overlay" id="depositModal">
+    <div class="modal-content">
+        <h2>Пополнить баланс</h2>
+        <div class="modal-text">
+            <p><b>Шаг 1.</b> Купите звёзды у нашего партнёра (если их нет на аккаунте).</p>
+            <p><b>Шаг 2.</b> Отправьте нужное количество звёзд в <b>@star_mines_bot</b>.</p>
+            <p><b>Шаг 3.</b> Нажмите «Я оплатил» — заявка уйдёт администратору, баланс пополнится после подтверждения.</p>
+        </div>
+        <button class="action-btn btn-main" id="depositBuyBtn" style="margin-top: 12px;">Купить звёзды</button>
+        <button class="action-btn btn-main" id="depositSendBtn" style="margin-top: 8px; background: linear-gradient(135deg, #FFD54A, #fca311); color: #000; box-shadow: 0 3px 0 #cca03f;">Отправить звёзды боту</button>
+        <button class="action-btn btn-main" id="depositPaidBtn" style="margin-top: 8px; background: #112a4a; color: var(--text-main); box-shadow: 0 3px 0 #0a1b32;">Я оплатил</button>
+        <button class="action-btn btn-main" id="closeDepositBtn" style="margin-top: 8px; background: transparent; color: var(--text-muted); box-shadow: none; font-size: 13px;">Закрыть</button>
     </div>
 </div>
 
