@@ -382,7 +382,12 @@ async function loadGifts() {
         if (!data.ok || !data.result || !data.result.gifts) {
             throw new Error('No gifts');
         }
-        const gifts = data.result.gifts;
+        const allGifts = data.result.gifts;
+        const gifts = allGifts.filter(g => (g.star_count || 0) >= 100);
+        if (gifts.length === 0) {
+            giftsContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 13px;">Подарков от 100 ⭐ пока нет.</p>';
+            return;
+        }
         giftsContainer.innerHTML = '';
         gifts.forEach(gift => {
             const emoji = (gift.sticker && gift.sticker.emoji) ? gift.sticker.emoji : '🎁';
